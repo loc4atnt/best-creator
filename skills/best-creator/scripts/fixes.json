@@ -1,0 +1,437 @@
+{
+  "python": {
+    "macos": {
+      "*": {
+        "cmd": "brew install python@3.12",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "winget install -e --id Python.Python.3.12",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "sudo apt-get install -y python3",
+        "who": "user"
+      }
+    }
+  },
+  "uv": {
+    "macos": {
+      "*": {
+        "cmd": "brew install uv",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "powershell -ExecutionPolicy ByPass -c \"irm https://astral.sh/uv/install.ps1 | iex\"",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "curl -LsSf https://astral.sh/uv/install.sh | sh",
+        "who": "agent"
+      }
+    }
+  },
+  "node": {
+    "macos": {
+      "*": {
+        "cmd": "brew install node@22",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "winget install -e --id OpenJS.NodeJS.LTS",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "install Node 22+ (e.g. https://github.com/nvm-sh/nvm, then: nvm install 22)",
+        "who": "user"
+      }
+    }
+  },
+  "npx": {
+    "macos": {
+      "*": {
+        "cmd": "brew install node@22",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "winget install -e --id OpenJS.NodeJS.LTS",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "install Node 22+ (e.g. https://github.com/nvm-sh/nvm, then: nvm install 22)",
+        "who": "user"
+      }
+    }
+  },
+  "ffmpeg": {
+    "macos": {
+      "*": {
+        "cmd": "brew install ffmpeg-full",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "npx -y ffmpeg-skill setup",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "sudo apt-get install -y ffmpeg",
+        "who": "user"
+      }
+    }
+  },
+  "chrome": {
+    "macos": {
+      "*": {
+        "cmd": "brew install --cask google-chrome",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "winget install -e --id Google.Chrome",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "install Google Chrome from https://www.google.com/chrome/",
+        "who": "user"
+      }
+    }
+  },
+  "gflow_cli": {
+    "macos": {
+      "*": {
+        "cmd": "uv tool install gflow-cli && uv tool run --from gflow-cli playwright install chromium",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "uv tool install gflow-cli && uv tool run --from gflow-cli playwright install chromium",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "uv tool install gflow-cli && uv tool run --from gflow-cli playwright install chromium",
+        "who": "agent"
+      }
+    }
+  },
+  "gflow_skills": {
+    "macos": {
+      "claude-code": {
+        "cmd": "npx -y skills add ffroliva/gflow-cli --skill gflow-cli --skill video-production -g -y -a claude-code",
+        "who": "agent"
+      },
+      "codex": {
+        "cmd": "npx -y skills add ffroliva/gflow-cli --skill gflow-cli --skill video-production -g -y -a codex",
+        "who": "agent"
+      },
+      "cursor": {
+        "cmd": "npx -y skills add ffroliva/gflow-cli --skill gflow-cli --skill video-production -g -y -a cursor",
+        "who": "agent"
+      },
+      "*": {
+        "cmd": "npx -y skills add ffroliva/gflow-cli --skill gflow-cli --skill video-production -g -y -a claude-code",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "claude-code": {
+        "cmd": "npx -y skills add ffroliva/gflow-cli --skill gflow-cli --skill video-production -g -y -a claude-code",
+        "who": "agent"
+      },
+      "codex": {
+        "cmd": "npx -y skills add ffroliva/gflow-cli --skill gflow-cli --skill video-production -g -y -a codex",
+        "who": "agent"
+      },
+      "cursor": {
+        "cmd": "npx -y skills add ffroliva/gflow-cli --skill gflow-cli --skill video-production -g -y -a cursor",
+        "who": "agent"
+      },
+      "*": {
+        "cmd": "npx -y skills add ffroliva/gflow-cli --skill gflow-cli --skill video-production -g -y -a claude-code",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "claude-code": {
+        "cmd": "npx -y skills add ffroliva/gflow-cli --skill gflow-cli --skill video-production -g -y -a claude-code",
+        "who": "agent"
+      },
+      "codex": {
+        "cmd": "npx -y skills add ffroliva/gflow-cli --skill gflow-cli --skill video-production -g -y -a codex",
+        "who": "agent"
+      },
+      "cursor": {
+        "cmd": "npx -y skills add ffroliva/gflow-cli --skill gflow-cli --skill video-production -g -y -a cursor",
+        "who": "agent"
+      },
+      "*": {
+        "cmd": "npx -y skills add ffroliva/gflow-cli --skill gflow-cli --skill video-production -g -y -a claude-code",
+        "who": "agent"
+      }
+    }
+  },
+  "gflow_doctor": {
+    "macos": {
+      "*": {
+        "cmd": "gflow doctor  (follow the remediation it prints)",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "gflow doctor  (follow the remediation it prints)",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "gflow doctor  (follow the remediation it prints)",
+        "who": "agent"
+      }
+    }
+  },
+  "gflow_auth": {
+    "macos": {
+      "*": {
+        "cmd": "gflow auth login --browser chrome",
+        "who": "user"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "gflow auth login --browser chrome",
+        "who": "user"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "gflow auth login --browser chrome",
+        "who": "user"
+      }
+    }
+  },
+  "gflow_lane": {
+    "macos": {
+      "*": {
+        "cmd": "gflow auth login --browser chrome",
+        "who": "user"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "gflow auth login --browser chrome",
+        "who": "user"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "gflow auth login --browser chrome",
+        "who": "user"
+      }
+    }
+  },
+  "gflow_safety_ack": {
+    "macos": {
+      "*": {
+        "cmd": "Read https://github.com/ffroliva/gflow-cli/blob/main/DISCLAIMER.md and https://github.com/ffroliva/gflow-cli/blob/main/docs/ACCOUNT_SAFETY.md, then tell the agent you accept (the agent then creates .best-creator/gflow-safety-ack)",
+        "who": "user",
+        "instruction": true
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "Read https://github.com/ffroliva/gflow-cli/blob/main/DISCLAIMER.md and https://github.com/ffroliva/gflow-cli/blob/main/docs/ACCOUNT_SAFETY.md, then tell the agent you accept (the agent then creates .best-creator/gflow-safety-ack)",
+        "who": "user",
+        "instruction": true
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "Read https://github.com/ffroliva/gflow-cli/blob/main/DISCLAIMER.md and https://github.com/ffroliva/gflow-cli/blob/main/docs/ACCOUNT_SAFETY.md, then tell the agent you accept (the agent then creates .best-creator/gflow-safety-ack)",
+        "who": "user",
+        "instruction": true
+      }
+    }
+  },
+  "ffmpeg_skill_installed": {
+    "macos": {
+      "claude-code": {
+        "cmd": "npx -y ffmpeg-skill",
+        "who": "agent"
+      },
+      "codex": {
+        "cmd": "npx -y ffmpeg-skill --codex",
+        "who": "agent"
+      },
+      "cursor": {
+        "cmd": "npx -y ffmpeg-skill --cursor",
+        "who": "agent"
+      },
+      "*": {
+        "cmd": "npx -y ffmpeg-skill --all",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "claude-code": {
+        "cmd": "npx -y ffmpeg-skill",
+        "who": "agent"
+      },
+      "codex": {
+        "cmd": "npx -y ffmpeg-skill --codex",
+        "who": "agent"
+      },
+      "cursor": {
+        "cmd": "npx -y ffmpeg-skill --cursor",
+        "who": "agent"
+      },
+      "*": {
+        "cmd": "npx -y ffmpeg-skill --all",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "claude-code": {
+        "cmd": "npx -y ffmpeg-skill",
+        "who": "agent"
+      },
+      "codex": {
+        "cmd": "npx -y ffmpeg-skill --codex",
+        "who": "agent"
+      },
+      "cursor": {
+        "cmd": "npx -y ffmpeg-skill --cursor",
+        "who": "agent"
+      },
+      "*": {
+        "cmd": "npx -y ffmpeg-skill --all",
+        "who": "agent"
+      }
+    }
+  },
+  "ffmpeg_skill_doctor": {
+    "macos": {
+      "*": {
+        "cmd": "brew install ffmpeg-full",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "npx -y ffmpeg-skill setup",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "npx -y ffmpeg-skill setup",
+        "who": "user"
+      }
+    }
+  },
+  "hyperframes_cli": {
+    "macos": {
+      "*": {
+        "cmd": "npx -y hyperframes --version  (needs Node 22+ and network access to npm)",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "npx -y hyperframes --version  (needs Node 22+ and network access to npm)",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "npx -y hyperframes --version  (needs Node 22+ and network access to npm)",
+        "who": "agent"
+      }
+    }
+  },
+  "hyperframes_skills": {
+    "macos": {
+      "*": {
+        "cmd": "npx -y hyperframes skills update",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "npx -y hyperframes skills update",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "npx -y hyperframes skills update",
+        "who": "agent"
+      }
+    }
+  },
+  "hyperframes_doctor": {
+    "macos": {
+      "*": {
+        "cmd": "npx -y hyperframes doctor  (fix the failing Node.js / FFmpeg / Chrome rows)",
+        "who": "agent"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "npx -y hyperframes doctor  (fix the failing Node.js / FFmpeg / Chrome rows)",
+        "who": "agent"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "npx -y hyperframes doctor  (fix the failing Node.js / FFmpeg / Chrome rows)",
+        "who": "agent"
+      }
+    }
+  },
+  "heygen_signin": {
+    "macos": {
+      "*": {
+        "cmd": "npx hyperframes auth login",
+        "who": "user"
+      }
+    },
+    "windows": {
+      "*": {
+        "cmd": "npx hyperframes auth login",
+        "who": "user"
+      }
+    },
+    "linux": {
+      "*": {
+        "cmd": "npx hyperframes auth login",
+        "who": "user"
+      }
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "ok": false,
+  "platform": "darwin",
+  "arch": "arm64",
+  "checks": [
+    {
+      "name": "Version",
+      "ok": true,
+      "detail": "0.9.104 (latest)"
+    },
+    {
+      "name": "CLI binary",
+      "ok": true,
+      "detail": "npx / bunx (temporary cache) \u00b7 $HOME/.npm/_npx/702923228c2ce1e6/node_modules/hyperframes/bin/hyperframes.mjs"
+    },
+    {
+      "name": "Node.js",
+      "ok": true,
+      "detail": "v22.23.4 (darwin arm64)"
+    },
+    {
+      "name": "CPU",
+      "ok": true,
+      "detail": "8 cores \u00b7 Apple M2 @ 2400MHz"
+    },
+    {
+      "name": "Memory",
+      "ok": true,
+      "detail": "16.0 GB total \u00b7 3.0 GB available"
+    },
+    {
+      "name": "Disk",
+      "ok": true,
+      "detail": "29.8 GB free"
+    },
+    {
+      "name": "Frames cache",
+      "ok": true,
+      "detail": "/var/folders/15/qmflbb9d5yv46fkp4qr83nqc0000gn/T/hyperframes-extract-cache-501 \u00b7 29.8 GB free at /var/folders/15/qmflbb9d5yv46fkp4qr83nqc0000gn/T/hyperframes-extract-cache-501 \u00b7 default"
+    },
+    {
+      "name": "Archive extractor",
+      "ok": true,
+      "detail": "unzip"
+    },
+    {
+      "name": "Settings lock",
+      "ok": true,
+      "detail": "Not locked"
+    },
+    {
+      "name": "Environment",
+      "ok": true,
+      "detail": "non-TTY"
+    },
+    {
+      "name": "whisper-cpp",
+      "ok": true,
+      "detail": "/opt/homebrew/bin/whisper-cli"
+    },
+    {
+      "name": "TTS (Kokoro)",
+      "ok": false,
+      "detail": "Not installed (optional \u2014 local voice fallback)",
+      "hint": "pip install kokoro-onnx soundfile"
+    },
+    {
+      "name": "BGM (MusicGen)",
+      "ok": false,
+      "detail": "Not installed (optional \u2014 local music fallback)",
+      "hint": "pip install transformers torch soundfile numpy"
+    },
+    {
+      "name": "onnxruntime-node",
+      "ok": true,
+      "detail": "Not installed (installs on first use)"
+    },
+    {
+      "name": "@google/genai",
+      "ok": true,
+      "detail": "Not installed (installs on first use)"
+    },
+    {
+      "name": "FFmpeg",
+      "ok": true,
+      "detail": "ffmpeg 9.0.1 at /opt/homebrew/bin/ffmpeg; loudness numbers are only comparable on 8.0.1"
+    },
+    {
+      "name": "FFprobe",
+      "ok": true,
+      "detail": "ffprobe 9.0.1 at /opt/homebrew/bin/ffprobe"
+    },
+    {
+      "name": "Chrome",
+      "ok": true,
+      "detail": "cache: $HOME/.cache/hyperframes/chrome/chrome-headless-shell/mac_arm-158.0.8127.88/chrome-headless-shell-mac-arm64/chrome-headless-shell"
+    },
+    {
+      "name": "Docker",
+      "ok": true,
+      "detail": "Docker version 29.8.0, build 88096ef005"
+    },
+    {
+      "name": "Docker running",
+      "ok": false,
+      "detail": "Not running",
+      "hint": "Start Docker Desktop or run: sudo systemctl start docker"
+    }
+  ],
+  "_meta": {
+    "version": "0.9.104",
+    "latestVersion": "0.9.104",
+    "updateAvailable": false,
+    "checkedAt": "2026-11-28T08:38:34.287Z"
+  }
+}
