@@ -19,6 +19,7 @@
 | 11 `ConfigurationError` "no duration control" | This account/model has no length option (lane B Veo). Charged: no. | Drop `--duration` (8 s), or switch to `omni-1.2-flash`. Fix the plan. |
 | 36 | Command not available on this lane. Charged: no. | Use the lane-B alternative (see `setup.md`). |
 | 7 on `character create` | Flow Characters don't work on lane B. | Use a reference-image character. |
+| 27 `MediaUploadRejectedError` "upload-terms confirmation" | First image upload on this Flow account: Google shows a one-time "rights to use this image" dialog that gflow will not accept for the user (it is a legal statement). Charged: no. | User step: open the project on flow.google.com, upload any image by hand and accept the dialog once. Then re-run the same command. |
 | 33 from `gflow doctor` | It found something to fix, not a crash. | Read its remediation lines; warnings can be ignored. |
 | `RecaptchaError` right after sign-in | Cookie/host mismatch. | Re-run `gflow auth status`; see gflow's `video-production` skill, step 2. |
 | Session expired | | User step: `! gflow auth login --browser chrome`. |

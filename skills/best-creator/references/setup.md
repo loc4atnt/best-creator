@@ -40,6 +40,9 @@ server can spend credits.
 Print these as `! <command>` so they run in the user's own prompt, then wait:
 
 - `gflow auth login --browser chrome`: Google sign-in in a real Chrome window (one time).
+- The first image-to-video run on a new Flow account stops with exit 27: the user opens the project on
+  flow.google.com, uploads any image by hand and accepts the one-time "rights to use this image"
+  dialog. It affirms that *they* hold the rights to what is uploaded, so never accept it for them.
 - Accepting gflow's account-safety notes (creates `.best-creator/gflow-safety-ack` after their yes).
 - `npx hyperframes auth login`: optional free HeyGen sign-in.
 - Anything with `sudo` / admin rights, `/plugin` commands, enabling plugins.

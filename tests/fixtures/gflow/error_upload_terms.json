@@ -1,0 +1,27 @@
+{
+  "status": "fail",
+  "error": {
+    "type": "https://gflow-cli.dev/errors/media-upload-rejected",
+    "title": "Flow rejected a media upload",
+    "detail": "migrated host: a dialog opened after the file was chosen and no maseQ request left the page \u2014 most likely Flow's one-time upload-terms confirmation (host=migrated)",
+    "remediation_hint": "Open the project on flow.google.com, upload any image by hand, and accept the one-time 'rights to use this image' dialog. gflow does not accept it for you: it affirms that YOU hold the rights to what you upload. It appears once per account \u2014 after that, uploads work unattended. If you see a different dialog instead (an error, a quota notice, a re-login), that is the one blocking the upload. Nothing was spent; re-run when done.",
+    "route": "batchexecute:maseQ",
+    "incident": {
+      "id": "58bb55e9-177f-48d5-93b7-9fdb5bf95eb4-0058b66d28",
+      "capture_status": "complete",
+      "path": "/Users/user/Library/Application Support/gflow-cli/incidents/2026-11-28/20261128T133541Z-58bb55e9-177f-48d5-93b7-9fdb5bf95eb4-0058b66d28-79d427",
+      "artifacts": [
+        "browser.json",
+        "network.json",
+        "report.md",
+        "ui.json"
+      ]
+    },
+    "charged": "no",
+    "next_action": "fix_input",
+    "class": "MediaUploadRejectedError",
+    "exit_code": 27,
+    "exit_code_legacy": 27,
+    "retryable": false
+  }
+}
