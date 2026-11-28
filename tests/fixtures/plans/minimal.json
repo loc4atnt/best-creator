@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "project": {"title": "Minimal", "aspect": "16:9", "fps": 30, "resolution": "1920x1080", "platform": "youtube", "target_length_s": 5},
+  "gflow": {"lane": "unavailable"},
+  "budget": {"credits": 0, "warn_at": 0.8, "hyperframes_credits": 0},
+  "audio": {
+    "narration": {"source": "none", "file": null, "script": null},
+    "music": {"source": "none", "file": null, "mood": null, "beat_snap": false, "attribution": null},
+    "captions": "none"
+  },
+  "characters": [],
+  "chapters": [{"id": "ch1", "shots": [{
+    "id": "s01", "duration_s": 5, "description": "Animated title card", "status": "planned", "attempts": 0,
+    "layers": [{"kind": "footage", "tool": "hyperframes", "brief": "title card 'Hello'"}],
+    "sound": {"scene": "keep", "sfx": []},
+    "outputs": {"still": null, "footage": null, "trimmed": null, "overlays": [], "composited": null, "probe": null}
+  }]}]
+}

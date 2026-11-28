@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "project": {"title": "Quảng cáo phở — bản 1", "aspect": "16:9", "fps": 30, "resolution": "1920x1080", "platform": "youtube", "target_length_s": 15},
+  "gflow": {"lane": "B"},
+  "budget": {"credits": 50, "warn_at": 0.8, "hyperframes_credits": 0},
+  "audio": {
+    "narration": {"source": "none", "file": null, "script": null},
+    "music": {"source": "user", "file": "assets/music.wav", "mood": "warm", "beat_snap": false, "attribution": null},
+    "captions": "hyperframes"
+  },
+  "characters": [{"name": "Chef", "source": "reference-image", "ref": "assets/chef.png"}],
+  "chapters": [
+    {"id": "ch1", "shots": [
+      {"id": "s01", "duration_s": 5, "description": "Chef plates the pho", "status": "planned", "attempts": 0,
+       "layers": [
+         {"kind": "footage", "tool": "gflow", "mode": "i2v", "model": "omni-1.2-flash", "still": null, "character": "Chef", "refs": [], "file": null, "brief": "chef plating pho, slow push-in"},
+         {"kind": "overlay", "tool": "hyperframes", "brief": "arrow + label 'hand-made noodles'"},
+         {"kind": "edit", "trim": [0.2, 4.8], "target_duration_s": null, "transition_out": {"type": "crossfade", "duration_s": 0.5}}
+       ],
+       "sound": {"scene": "keep-low", "sfx": [{"name": "pop", "at_s": 1.2, "cue": "label appears", "source": "bundled", "file": null, "attribution": null}]},
+       "outputs": {"still": null, "footage": null, "trimmed": null, "overlays": [], "composited": null, "probe": null}},
+      {"id": "s02", "duration_s": 4, "description": "Logo end card", "status": "planned", "attempts": 0,
+       "layers": [
+         {"kind": "footage", "tool": "hyperframes", "brief": "logo reveal end card"},
+         {"kind": "edit", "trim": null, "target_duration_s": null, "transition_out": {"type": "crossfade", "duration_s": 0.5}}
+       ],
+       "sound": {"scene": "keep", "sfx": [{"name": "whoosh", "at_s": 0.1, "cue": "logo flies in", "source": "bundled", "file": null, "attribution": null}]},
+       "outputs": {"still": null, "footage": null, "trimmed": null, "overlays": [], "composited": null, "probe": null}}
+    ]},
+    {"id": "ch2", "shots": [
+      {"id": "s03", "duration_s": 6, "description": "Customer tastes the soup", "status": "planned", "attempts": 0,
+       "layers": [
+         {"kind": "footage", "tool": "gflow", "mode": "i2v", "model": "omni-1.2-flash", "still": null, "character": null, "refs": [], "file": null, "brief": "customer tasting pho, smiling"}
+       ],
+       "sound": {"scene": "keep", "sfx": []},
+       "outputs": {"still": null, "footage": null, "trimmed": null, "overlays": [], "composited": null, "probe": null}}
+    ]}
+  ]
+}
