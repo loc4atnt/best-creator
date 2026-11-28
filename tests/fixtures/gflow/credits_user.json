@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "profile": "user",
+  "is_default": true,
+  "email": "user@example.com",
+  "authenticated": true,
+  "credits": 50,
+  "subscription_credits": null,
+  "user_paygate_tier": null,
+  "service_tier": null,
+  "sku": null
+}

@@ -1,0 +1,19 @@
+{
+  "status": "fail",
+  "error": {
+    "type": "https://gflow-cli.dev/errors/credit-cap-exceeded",
+    "title": "Credit cap exceeded",
+    "status": 422,
+    "detail": "Flow quoted 10 credits, exceeding the maximum of 0.",
+    "remediation_hint": "Raise --max-credits or choose a cheaper generation setting.",
+    "route": "flow.google.com settings pane",
+    "charged": "no",
+    "next_action": "fix_input",
+    "quoted": 10,
+    "max_credits": 0,
+    "class": "CreditCapExceededError",
+    "exit_code": 45,
+    "exit_code_legacy": 45,
+    "retryable": false
+  }
+}

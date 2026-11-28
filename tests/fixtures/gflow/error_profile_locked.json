@@ -1,0 +1,25 @@
+{
+  "status": "fail",
+  "error": {
+    "type": "https://gflow-cli.dev/errors/profile-locked",
+    "title": "Profile locked",
+    "detail": "profile /Users/user/Library/Application Support/gflow-cli/profile_user is locked (held by another process ([Errno 35] Resource temporarily unavailable))",
+    "remediation_hint": "A live process still holds this profile \u2014 commonly a prior gflow command, a `gflow serve` daemon, or a leftover Chrome/python process (the recorded owner PID is shown with this error). Close it and retry, use a different --profile, or set GFLOW_CLI_LEASE_WAIT_SECONDS to wait for the holder to finish. If nothing is running, the lock is already released \u2014 a leftover lock file never blocks acquisition, so just retry.",
+    "incident": {
+      "id": "2b14edbf-10d1-4183-b1d9-8a53e98545c0-2f6562754d",
+      "capture_status": "complete",
+      "path": "/Users/user/Library/Application Support/gflow-cli/incidents/2026-11-28/20261128T082952Z-2b14edbf-10d1-4183-b1d9-8a53e98545c0-2f6562754d-dd4e90",
+      "artifacts": [
+        "browser.json",
+        "network.json",
+        "report.md"
+      ]
+    },
+    "charged": "no",
+    "next_action": "wait",
+    "class": "ProfileLockedError",
+    "exit_code": 11,
+    "exit_code_legacy": 11,
+    "retryable": false
+  }
+}

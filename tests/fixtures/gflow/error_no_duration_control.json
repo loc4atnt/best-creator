@@ -1,0 +1,15 @@
+{
+  "status": "fail",
+  "error": {
+    "type": "https://gflow-cli.dev/errors/configuration",
+    "title": "Configuration error",
+    "detail": "the migrated Flow host renders no duration control offering '4s' for this account and model (4 option groups shown)",
+    "remediation_hint": "Drop --duration to accept Flow's default length, or pick a model whose settings pane shows a duration row (on the maintainer cohort only Omni 1.1 Flash does).",
+    "charged": "no",
+    "next_action": "fix_input",
+    "class": "ConfigurationError",
+    "exit_code": 11,
+    "exit_code_legacy": 11,
+    "retryable": false
+  }
+}

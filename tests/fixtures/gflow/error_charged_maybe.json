@@ -1,0 +1,15 @@
+{
+  "_synthetic": true,
+  "_note": "Shape copied from error_profile_locked.json; charged/next_action values per gflow docs/ERRORS.md (post-submit poll timeout).",
+  "status": "fail",
+  "error": {
+    "type": "https://gflow-cli.dev/errors/transport-timeout",
+    "title": "Transport timeout",
+    "detail": "poll timed out after submit",
+    "charged": "maybe",
+    "next_action": "reconcile",
+    "class": "TransportTimeoutError",
+    "exit_code": 8,
+    "retryable": false
+  }
+}

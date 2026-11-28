@@ -1,0 +1,24 @@
+{
+  "status": "ok",
+  "command": "image t2i",
+  "project_id": "48a50c85-6922-402c-8cdc-e1184c479843",
+  "model": "NARWHAL",
+  "count": 1,
+  "images": [
+    {
+      "media_name": "bb2714ac-16e4-48eb-a29a-7b71eabca3b3",
+      "workflow_id": "54539732-a1d4-4358-9c81-08606df7de5b",
+      "seed": 1042970352,
+      "prompt": "a cozy pho restaurant kitchen, a chef plating a bowl of pho, cinematic",
+      "model_name_type": null,
+      "aspect_ratio": "IMAGE_ASPECT_RATIO_LANDSCAPE",
+      "dimensions": {
+        "width": 1376,
+        "height": 768
+      },
+      "fife_url": "https://flow-content.google/image/bb2714ac-16e4-48eb-a29a-7b71eabca3b3?Expires=1795876435&KeyName=labs-flow-prod-cdn-key&Signature=REDACTED",
+      "is_signed_url": true,
+      "local_path": "/tmp/project/stills/bb2714ac-16e4-48eb-a29a-7b71eabca3b3_1.png"
+    }
+  ]
+}

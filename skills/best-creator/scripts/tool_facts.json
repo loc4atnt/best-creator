@@ -1,0 +1,24 @@
+{
+  "_verified": "2026-11-28 on macOS, gflow 0.107.0 (lane B account), ffmpeg-skill 4.24.0, HyperFrames 0.9.104, ffmpeg 9.0.2",
+  "min_versions": {"gflow": "0.107.0", "ffmpeg_skill": "4.24.0", "hyperframes": "0.9.104", "ffmpeg": "6.1", "node": "22", "python": "3.10"},
+  "models": {
+    "veo-lite":       {"durations": [4, 6, 8], "lane_b_durations": "default-only", "max_refs": 3},
+    "veo-lite-lp":    {"durations": [4, 6, 8], "lane_b_durations": "default-only", "max_refs": 3},
+    "veo-fast":       {"durations": [4, 6, 8], "lane_b_durations": "default-only", "max_refs": 3, "retires_on": "2026-12-05"},
+    "veo-quality":    {"durations": [4, 6, 8], "lane_b_durations": "default-only", "max_refs": 0, "retires_on": "2026-12-05"},
+    "omni-flash":     {"durations": [4, 6, 8, 10], "max_refs": 7, "retires_on": "2026-12-05"},
+    "omni-1.2-flash": {"durations": {"min": 3, "max": 15, "max_with_end_frame": 10}, "max_refs": 7}
+  },
+  "default_video_model": "omni-1.2-flash",
+  "veo_default_duration_s": 8,
+  "video_credits": {
+    "veo-lite": {"per_clip": 10},
+    "omni-1.2-flash": {"per_second": 1},
+    "_fallback": {"per_clip": 10},
+    "_source": "Flow pre-submit quotes via `--max-credits 0` (quote_veo_lite.json, quote_omni12_5s.json); other models fall back. Prefer a live quote."
+  },
+  "max_face_refs": 1,
+  "lane_b_unsupported": ["character create", "r2v by @Name / --reference-entity", "video extend -n > 1", "scene create", "movie run", "image batch", "imagen4"],
+  "transparent_format": "mov",
+  "gain_db": {"keep": 0, "keep-low": -10, "strip": -96}
+}

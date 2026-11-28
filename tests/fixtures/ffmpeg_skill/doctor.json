@@ -1,0 +1,402 @@
+{
+  "available": [
+    "bsf:av1_metadata",
+    "bsf:filter_units",
+    "bsf:h264_metadata",
+    "bsf:h264_mp4toannexb",
+    "bsf:hevc_metadata",
+    "bsf:mpeg2_metadata",
+    "bsf:setts",
+    "bsf:vp9_metadata",
+    "decoder:libvpx-vp9",
+    "encoder:aac",
+    "encoder:dnxhd",
+    "encoder:ffv1",
+    "encoder:flac",
+    "encoder:gif",
+    "encoder:hap",
+    "encoder:libmp3lame",
+    "encoder:libopus",
+    "encoder:libsvtav1",
+    "encoder:libvorbis",
+    "encoder:libvpx-vp9",
+    "encoder:libx264",
+    "encoder:libx265",
+    "encoder:mov_text",
+    "encoder:png",
+    "encoder:prores_ks",
+    "encoder:qtrle",
+    "encoder:srt",
+    "encoder:webvtt",
+    "external:whisper",
+    "ffmpeg",
+    "ffprobe",
+    "filter:acompressor",
+    "filter:acrossfade",
+    "filter:afftdn",
+    "filter:agate",
+    "filter:alimiter",
+    "filter:alphaextract",
+    "filter:amerge",
+    "filter:amix",
+    "filter:areverse",
+    "filter:ass",
+    "filter:astats",
+    "filter:atempo",
+    "filter:blackdetect",
+    "filter:blend",
+    "filter:boxblur",
+    "filter:chromakey",
+    "filter:colorbalance",
+    "filter:colorlevels",
+    "filter:colortemperature",
+    "filter:cropdetect",
+    "filter:curves",
+    "filter:dcshift",
+    "filter:deesser",
+    "filter:delogo",
+    "filter:drawbox",
+    "filter:drawtext",
+    "filter:eq",
+    "filter:exposure",
+    "filter:extrastereo",
+    "filter:freezedetect",
+    "filter:gradients",
+    "filter:hqdn3d",
+    "filter:loop",
+    "filter:loudnorm",
+    "filter:lut3d",
+    "filter:lutyuv",
+    "filter:minterpolate",
+    "filter:overlay",
+    "filter:palettegen",
+    "filter:reverse",
+    "filter:rotate",
+    "filter:scdet",
+    "filter:showspectrum",
+    "filter:showwaves",
+    "filter:showwavespic",
+    "filter:sidechaingate",
+    "filter:signalstats",
+    "filter:silencedetect",
+    "filter:subtitles",
+    "filter:tile",
+    "filter:tonemap",
+    "filter:tpad",
+    "filter:v360",
+    "filter:vidstabdetect",
+    "filter:vidstabtransform",
+    "filter:xfade",
+    "filter:xstack",
+    "filter:yadif",
+    "filter:zoompan",
+    "filter:zscale"
+  ],
+  "covered_by": {},
+  "detection": {
+    "bsfs": {
+      "count": 51,
+      "detail": "51 entries",
+      "status": "parsed"
+    },
+    "decoders": {
+      "count": 534,
+      "detail": "534 entries",
+      "status": "parsed"
+    },
+    "encoders": {
+      "count": 208,
+      "detail": "208 entries",
+      "status": "parsed"
+    },
+    "filters": {
+      "count": 515,
+      "detail": "515 entries",
+      "status": "parsed"
+    }
+  },
+  "errors": [],
+  "ffmpeg": "9.0.2",
+  "ffmpeg_license": "GPL-3.0-or-later",
+  "ffmpeg_path": "/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg",
+  "ffmpeg_security": {
+    "checked": "2026-10-22",
+    "ffmpeg": {
+      "advisories": [],
+      "status": "not_older",
+      "version": "9.0.2"
+    },
+    "ffprobe": {
+      "advisories": [],
+      "status": "not_older",
+      "version": "9.0.2"
+    },
+    "source": "https://ffmpeg.org/security.html",
+    "warnings": []
+  },
+  "ffmpeg_source": "homebrew-ffmpeg-full",
+  "ffmpeg_tested": {
+    "build": "release",
+    "covered": true,
+    "tested": "6.x-9.x"
+  },
+  "ffprobe": "9.0.2",
+  "ffprobe_path": "/opt/homebrew/opt/ffmpeg-full/bin/ffprobe",
+  "ffprobe_source": "homebrew-ffmpeg-full",
+  "fonts": {
+    "default_font": "DejaVu Sans",
+    "detail": "fc-match substitutes 'Verdana' for 'DejaVu Sans' -- 'DejaVu Sans' is not installed",
+    "emoji": {
+      "assets": null,
+      "color_font": "Apple Color Emoji",
+      "color_font_file": "/System/Library/Fonts/Apple Color Emoji.ttc",
+      "detail": "Apple Color Emoji installed but libass draws no emoji glyph from it on this build (the render matches a code point no font has: an empty box or nothing)",
+      "fix": "point --emoji-assets at a directory of PNGs named by code point (1f389.png): twemoji/assets/72x72 (Twemoji, CC-BY 4.0) or noto-emoji/png/128 (Noto Emoji, OFL/Apache-2.0) are the two people already have. The skill has no network at runtime, so the assets must already exist on this machine -- nothing is ever downloaded",
+      "libass_color": false,
+      "libass_glyph": false,
+      "mode": "none"
+    },
+    "scripts": {
+      "ar": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "bn": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "el": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "gu": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "he": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "hi": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "ja": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "km": {
+        "file": "/System/Library/Fonts/LastResort.otf",
+        "status": "available"
+      },
+      "kn": {
+        "file": "/System/Library/Fonts/NotoSansKannada.ttc",
+        "status": "available"
+      },
+      "ko": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "lo": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "ml": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "my": {
+        "file": "/System/Library/Fonts/NotoSansMyanmar.ttc",
+        "status": "available"
+      },
+      "pa": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "ru": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "si": {
+        "file": "/System/Library/Fonts/LastResort.otf",
+        "status": "available"
+      },
+      "ta": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "te": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "th": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "vi": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      },
+      "zh": {
+        "file": "/Library/Fonts/Arial Unicode.ttf",
+        "status": "available"
+      }
+    },
+    "status": "missing"
+  },
+  "gpu_encoders": {
+    "present": [
+      "h264_videotoolbox",
+      "hevc_videotoolbox",
+      "prores_videotoolbox"
+    ],
+    "status": "parsed"
+  },
+  "hw": {
+    "default_on": false,
+    "platform_ok": true
+  },
+  "missing": [],
+  "missing_optional": [
+    "external:parakeet"
+  ],
+  "ok": true,
+  "python": "3.14.7",
+  "speech_engines": {
+    "whisper.cpp": {
+      "checked": "cli_startup",
+      "usable": true
+    }
+  },
+  "tools": {
+    "audio": {
+      "usable": "yes"
+    },
+    "background": {
+      "usable": "yes"
+    },
+    "batch": {
+      "usable": "yes"
+    },
+    "broll": {
+      "usable": "yes"
+    },
+    "caption": {
+      "usable": "yes"
+    },
+    "check": {
+      "usable": "yes"
+    },
+    "color": {
+      "usable": "yes"
+    },
+    "crop": {
+      "usable": "yes"
+    },
+    "cropdetect": {
+      "usable": "yes"
+    },
+    "cut": {
+      "usable": "yes"
+    },
+    "deinterlace": {
+      "usable": "yes"
+    },
+    "denoise": {
+      "usable": "yes"
+    },
+    "export": {
+      "usable": "yes"
+    },
+    "fit": {
+      "usable": "yes"
+    },
+    "freeze": {
+      "usable": "yes"
+    },
+    "graphics": {
+      "usable": "yes"
+    },
+    "grid": {
+      "usable": "yes"
+    },
+    "insert": {
+      "usable": "yes"
+    },
+    "join": {
+      "usable": "yes"
+    },
+    "look": {
+      "usable": "yes"
+    },
+    "loop": {
+      "usable": "yes"
+    },
+    "loudness": {
+      "usable": "yes"
+    },
+    "metadata": {
+      "usable": "yes"
+    },
+    "multicam": {
+      "usable": "yes"
+    },
+    "overlay": {
+      "usable": "yes"
+    },
+    "pad": {
+      "usable": "yes"
+    },
+    "probe": {
+      "usable": "yes"
+    },
+    "proxy": {
+      "usable": "yes"
+    },
+    "redact": {
+      "usable": "yes"
+    },
+    "render": {
+      "usable": "yes"
+    },
+    "report": {
+      "usable": "yes"
+    },
+    "reverse": {
+      "usable": "yes"
+    },
+    "scenes": {
+      "usable": "yes"
+    },
+    "sequence": {
+      "usable": "yes"
+    },
+    "silence": {
+      "usable": "yes"
+    },
+    "speedramp": {
+      "usable": "yes"
+    },
+    "sphere": {
+      "usable": "yes"
+    },
+    "stabilize": {
+      "usable": "yes"
+    },
+    "straighten": {
+      "usable": "yes"
+    },
+    "sync": {
+      "usable": "yes"
+    },
+    "verify": {
+      "usable": "yes"
+    },
+    "waveform": {
+      "usable": "yes"
+    }
+  },
+  "unknown": [],
+  "unsupported": [],
+  "version": "4.24.0"
+}

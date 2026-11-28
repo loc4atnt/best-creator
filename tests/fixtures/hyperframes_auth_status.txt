@@ -1,0 +1,2 @@
+Not signed in to HeyGen.
+Ask the person to run ! npx hyperframes auth login in this prompt, then wait until they say it is done.

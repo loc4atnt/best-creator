@@ -1,0 +1,38 @@
+{
+  "output": "final.mp4",
+  "frame": {
+    "aspect": "16:9",
+    "width": 1920,
+    "fps": 30
+  },
+  "clips": [
+    {
+      "src": "REPLACE_ME.mp4",
+      "in": "0:00",
+      "out": "0:30"
+    }
+  ],
+  "transition": {
+    "type": "fade",
+    "duration": 0.5
+  },
+  "silence": null,
+  "brand": null,
+  "captions": null,
+  "graphics": [],
+  "overlays": [],
+  "audio": null,
+  "loudness": {
+    "lufs": -14,
+    "tp": -1
+  },
+  "fit": null,
+  "export": {
+    "preset": "youtube",
+    "normalize": true
+  },
+  "chapters": null,
+  "check": {
+    "platform": "youtube"
+  }
+}

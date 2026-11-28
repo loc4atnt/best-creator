@@ -1,0 +1,94 @@
+{
+  "overall_status": "issues",
+  "checks": [
+    {
+      "check": "catalog.display_name_missing",
+      "severity": "warn",
+      "summary": "4 asset(s) have no display name",
+      "remediation": "gflow data sync --names",
+      "row_uuids": [
+        "5755bd78-5f3b-49b4-9501-4fbb922b9ce5",
+        "47b6ef54-19bc-4633-b2ce-68ed63699e12",
+        "7ede1023-67e6-4ec2-a357-04d945d1d90a",
+        "c9f2f113-07fd-422b-89b1-2f72ea38983f"
+      ]
+    },
+    {
+      "check": "catalog.local_file_missing",
+      "severity": "pass",
+      "summary": "ok",
+      "remediation": "",
+      "row_uuids": []
+    },
+    {
+      "check": "catalog.sha256_null",
+      "severity": "pass",
+      "summary": "ok",
+      "remediation": "",
+      "row_uuids": []
+    },
+    {
+      "check": "db.migration_drift",
+      "severity": "pass",
+      "summary": "ok",
+      "remediation": "",
+      "row_uuids": []
+    },
+    {
+      "check": "db.wal_state",
+      "severity": "pass",
+      "summary": "ok",
+      "remediation": "",
+      "row_uuids": []
+    },
+    {
+      "check": "operations.stuck_started",
+      "severity": "pass",
+      "summary": "ok",
+      "remediation": "",
+      "row_uuids": []
+    },
+    {
+      "check": "queue.stuck_processing",
+      "severity": "pass",
+      "summary": "ok",
+      "remediation": "",
+      "row_uuids": []
+    },
+    {
+      "check": "env.deprecated_vars",
+      "severity": "pass",
+      "summary": "ok",
+      "remediation": "",
+      "row_uuids": []
+    },
+    {
+      "check": "env.browsers_missing",
+      "severity": "pass",
+      "summary": "ok",
+      "remediation": "",
+      "row_uuids": []
+    },
+    {
+      "check": "env.browser_proxy",
+      "severity": "pass",
+      "summary": "no browser proxy set (GFLOW_CLI_BROWSER_PROXY)",
+      "remediation": "",
+      "row_uuids": []
+    },
+    {
+      "check": "auth.files_present",
+      "severity": "pass",
+      "summary": "ok",
+      "remediation": "",
+      "row_uuids": []
+    },
+    {
+      "check": "auth.wire_read",
+      "severity": "info",
+      "summary": "status=disabled build=unknown (direct credits read, default profile)",
+      "remediation": "the direct read is off (GFLOW_CLI_WIRE_READS=0, or the macOS default); credits read through the browser",
+      "row_uuids": []
+    }
+  ]
+}

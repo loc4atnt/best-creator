@@ -1,0 +1,182 @@
+{
+  "image": {
+    "models": [
+      {
+        "name": "NARWHAL",
+        "label": "Nano Banana 2.1 (labs last showed Nano Banana 2)",
+        "aliases": [
+          "nano2",
+          "nano21",
+          "nano2.1",
+          "nano-2.1"
+        ],
+        "ref_cap": 10,
+        "default": true
+      },
+      {
+        "name": "GEM_PIX_2",
+        "label": "Nano Banana Pro",
+        "aliases": [
+          "nano-pro"
+        ],
+        "ref_cap": 10,
+        "default": false
+      },
+      {
+        "name": "IMAGEN_3_5",
+        "label": "Imagen 4 (not in Flow's menu)",
+        "aliases": [
+          "image4",
+          "imagen4"
+        ],
+        "ref_cap": 3,
+        "default": false
+      },
+      {
+        "name": "HARBOR_SEAL",
+        "label": "Nano Banana 2 Lite",
+        "aliases": [
+          "nano2-lite"
+        ],
+        "ref_cap": 3,
+        "default": false
+      }
+    ],
+    "aspects": [
+      {
+        "ratio": "9:16",
+        "wire": "IMAGE_ASPECT_RATIO_PORTRAIT"
+      },
+      {
+        "ratio": "16:9",
+        "wire": "IMAGE_ASPECT_RATIO_LANDSCAPE"
+      },
+      {
+        "ratio": "1:1",
+        "wire": "IMAGE_ASPECT_RATIO_SQUARE"
+      },
+      {
+        "ratio": "4:3",
+        "wire": "IMAGE_ASPECT_RATIO_LANDSCAPE_FOUR_THREE"
+      },
+      {
+        "ratio": "3:4",
+        "wire": "IMAGE_ASPECT_RATIO_PORTRAIT_THREE_FOUR"
+      }
+    ]
+  },
+  "video": {
+    "models": [
+      {
+        "name": "omni_flash",
+        "aliases": [
+          "omni-flash"
+        ],
+        "ref_cap": 7,
+        "max_duration": 10,
+        "durations": [
+          4,
+          6,
+          8,
+          10
+        ],
+        "retires_on": "2026-12-05"
+      },
+      {
+        "name": "omni_1_2_flash",
+        "aliases": [
+          "omni-1.2-flash",
+          "omni-1.2"
+        ],
+        "ref_cap": 7,
+        "max_duration": 15,
+        "durations": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "retires_on": null
+      },
+      {
+        "name": "veo_3_1_lite",
+        "aliases": [
+          "veo-lite"
+        ],
+        "ref_cap": 3,
+        "max_duration": 8,
+        "durations": [
+          4,
+          6,
+          8
+        ],
+        "retires_on": null
+      },
+      {
+        "name": "veo_3_1_fast",
+        "aliases": [
+          "veo-fast"
+        ],
+        "ref_cap": 3,
+        "max_duration": 8,
+        "durations": [
+          4,
+          6,
+          8
+        ],
+        "retires_on": "2026-12-05"
+      },
+      {
+        "name": "veo_3_1_quality",
+        "aliases": [
+          "veo-quality"
+        ],
+        "ref_cap": 0,
+        "max_duration": 8,
+        "durations": [
+          4,
+          6,
+          8
+        ],
+        "retires_on": "2026-12-05"
+      },
+      {
+        "name": "veo_3_1_lite_lower_priority",
+        "aliases": [
+          "veo-lite-lp"
+        ],
+        "ref_cap": 3,
+        "max_duration": 8,
+        "durations": [
+          4,
+          6,
+          8
+        ],
+        "retires_on": null
+      }
+    ],
+    "aspects": [
+      {
+        "ratio": "9:16",
+        "wire": "VIDEO_ASPECT_RATIO_PORTRAIT"
+      },
+      {
+        "ratio": "16:9",
+        "wire": "VIDEO_ASPECT_RATIO_LANDSCAPE"
+      }
+    ],
+    "tiers": [
+      "fast",
+      "quality"
+    ]
+  }
+}

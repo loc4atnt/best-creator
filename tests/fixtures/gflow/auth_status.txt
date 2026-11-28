@@ -1,0 +1,8 @@
+  profile: /Users/user/Library/Application Support/gflow-cli/profile_user
+  exists: True
+  cookies_present: True
+  cookies_path: /Users/user/Library/Application Support/gflow-cli/profile_user/Default/Cookies
+  browser_engine: playwright
+Probing Flow session (may take up to ~2 min on a slow network)...
+{"source": "status", "detail": "labs NextAuth absent; flow.google.com OSID session + SSO cookies present", "event": "auth_migrated_host_fallback_authenticated", "cli_version": "0.107.0", "correlation_id": "392d94ef-a7f3-4f3d-ace0-c8ee8621e56e", "level": "warning", "timestamp": "2026-11-28T08:29:32.979570Z"}
+Flow session verified as user@example.com.
