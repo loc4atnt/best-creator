@@ -1,0 +1,13 @@
+{
+  "name": "best-creator",
+  "description": "best-creator: one skill that orchestrates gflow-cli, HyperFrames and ffmpeg-skill to make any video.",
+  "owner": {"name": "best-creator contributors"},
+  "plugins": [
+    {
+      "name": "best-creator",
+      "source": "./",
+      "description": "Make any video with AI: real-looking footage (gflow), animation and callouts (HyperFrames), editing and sound (ffmpeg-skill), with a credit budget and approval gates.",
+      "version": "0.1.0"
+    }
+  ]
+}
