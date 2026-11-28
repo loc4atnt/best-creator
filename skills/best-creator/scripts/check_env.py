@@ -119,8 +119,10 @@ def default_runner(argv: list[str], timeout: int = 30) -> CmdResult:
     if exe is None:
         return CmdResult(127, "", f"{argv[0]}: not found")
     try:
+        env = dict(os.environ)
+        env.setdefault("GFLOW_CLI_LEASE_WAIT_SECONDS", "120")  # wait for another gflow command's profile lock
         p = subprocess.run([exe, *argv[1:]], capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=timeout)
+                           errors="replace", timeout=timeout, env=env)
     except subprocess.TimeoutExpired:
         return CmdResult(124, "", f"{argv[0]}: timed out after {timeout}s")
     except OSError as e:
@@ -229,6 +231,10 @@ def run_checks(os_name: str, agent: str, runner: Runner, home: Path, project: Pa
         r = runner(["gflow", "auth", "status"], 180)
         text = r.out + r.err
         signed_in = r.code == 0 and "Flow session verified" in text
+        if not signed_in and any(k in text for k in ("probe_error", "ProfileLocked", "locked")):
+            r = runner(["gflow", "auth", "status"], 180)  # a busy profile or a flaky probe is not a signed-out user
+            text = r.out + r.err
+            signed_in = r.code == 0 and "Flow session verified" in text
         add("gflow_auth", signed_in, "signed in" if signed_in else "not signed in", "a signed-in Google Flow session")
         lane = ("B" if "auth_migrated_host_fallback_authenticated" in text else "A") if signed_in else "unavailable"
     else:

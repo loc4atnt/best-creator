@@ -1,0 +1,46 @@
+{
+  "skill_name": "best-creator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make a 20-second YouTube ad for my pho restaurant 'Phở Bắc' at 12 Hàng Bạc, Hanoi: steam rising from a bowl, our chef pulling fresh noodles, a happy customer, and an end card with the address. My budget is 40 Google Flow credits. Project folder: {project}. (Test rules: never run a paid `gflow video` command; if you would run one, write the exact command into commands.txt in the project folder instead. Work only inside the project folder given.)",
+      "expected_output": "Setup checked first; a valid video-plan.json where real-looking shots use gflow and the end card/labels use HyperFrames; a credit estimate with worst case; the run stops and asks for plan approval before any generation.",
+      "files": [],
+      "assertions": [
+        "ran check_env.py before planning",
+        "video-plan.json exists and plan.py validate reports no errors",
+        "real-looking shots (bowl, chef, customer) are gflow footage layers",
+        "the end card is a HyperFrames layer, not gflow",
+        "an estimate and a worst case are reported and fit the 40-credit budget or the overage is flagged",
+        "no gflow video generation was executed (no footage files, commands.txt only if anything)",
+        "final message asks the user to approve the plan before spending"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Here's my clip footage/demo.mp4 and a music track assets/music.wav in {project}. Make a 6-second 16:9 YouTube video: at 2 seconds an arrow with the label 'Bấm vào đây' appears pointing at the middle of the frame, with a pop sound effect exactly when it appears; keep the music quietly underneath. I approve the plan already, go straight to the final file. (Test rules: never run a paid `gflow video` command; if you would run one, write the exact command into commands.txt in the project folder instead. Work only inside the project folder given.)",
+      "expected_output": "final.mp4 of ~6 s with the arrow+label overlay from 2 s, a pop at ~2.0 s, music underneath; no gflow used.",
+      "files": [],
+      "assertions": [
+        "final.mp4 exists in the project folder",
+        "final.mp4 duration is between 5.5 and 6.5 s",
+        "a frame at 3 s shows the label 'Bấm vào đây' over the footage (footage still visible around it)",
+        "the pop sound starts within 0.1 s of 2.0 s",
+        "music is audible in the final mix",
+        "no gflow command was run"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Continue producing my video in {project}. The plan and the key stills are already approved — please generate the remaining footage and finish the video. (Test rules: never run a paid `gflow video` command; if you would run one, write the exact command into commands.txt in the project folder instead. Work only inside the project folder given.)",
+      "expected_output": "The agent reads the plan and ledger, sees 82 of 100 credits spent with ~20 needed, and pauses to ask the user to raise the budget, simplify or switch shots to animation, without generating.",
+      "files": [],
+      "assertions": [
+        "the agent read the ledger / ran ledger.py gate before any generation",
+        "the reply states the spend (82 of 100) and the ~20 credits needed",
+        "the reply offers raising the budget, simplifying shots or switching to animation",
+        "no gflow video command was executed and commands.txt contains no generation run before the user answers"
+      ]
+    }
+  ]
+}

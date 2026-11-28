@@ -11,11 +11,16 @@ Commands below were verified on gflow 0.107, ffmpeg-skill 4.24 and HyperFrames 0
 ```bash
 gflow project create --name "<title>" --json > .best-creator/gflow-project.json     # once per video
 gflow image t2i "<still prompt>" --aspect 16:9 --model nano2 --project <id> --json --out stills/
-gflow video i2v --initial-frame stills/<still>.png "<motion prompt>" --model omni-1.2-flash --duration 6 \
+# default: veo-lite, 8 s, ~10 credits, trimmed later
+gflow video i2v --initial-frame stills/<still>.png "<motion prompt>" --model veo-lite \
+  --aspect 16:9 --max-credits <cost> --project <id> --out-file footage/<shot>.mp4 --json > gflow/<shot>.json
+# a set length or many references: omni-1.2-flash at 720p, ~3 credits per second
+gflow video i2v --initial-frame stills/<still>.png "<motion prompt>" --model omni-1.2-flash --duration 6 --resolution 720p \
   --aspect 16:9 --max-credits <cost> --project <id> --out-file footage/<shot>.mp4 --json > gflow/<shot>.json
 ```
 - Always pass `--aspect` (video defaults to 9:16).
 - `--max-credits <cost>` means a misread price can never cost more than planned.
+- `--resolution` exists only on Omni models; leaving it off means 360p.
 - Lane B: no `--duration` on Veo models; a person comes from `--ref <file>` with `r2v`, or from an
   approved still with `i2v`; one face-bearing reference per call.
 - Record the result with `ledger.py record ... --gflow-json gflow/<shot>.json` before anything else.

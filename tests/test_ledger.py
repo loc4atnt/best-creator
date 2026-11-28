@@ -158,3 +158,9 @@ def test_hf_limit_written_into_composition_dir(plan_path, tmp_path):
     r = run("hf-limit", plan_path, "--dir", comp)
     assert r.returncode == 0, r.stderr
     assert json.loads((comp / ".hyperframes" / "credit-limit.json").read_text()) == {"credits": 0}
+
+
+def test_gate_message_singular_shot(plan_path):
+    spend(plan_path, 410)
+    m = ledger.gate(plan_path, "flow", 10, shot_ids=["s01"]).message
+    assert "(1 shot)" in m and "shots)" not in m

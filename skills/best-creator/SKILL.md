@@ -126,8 +126,12 @@ python3 S/ledger.py record video-plan.json --budget flow --shot <id> --gflow-jso
   frames across the whole clip, not just the first. Pass → `qa_passed`. Fail → one retry with a
   better prompt. The gate stops you at 2 paid attempts per shot.
 - Make one Flow project per video (`gflow project create --name "<title>" --json`) and reuse its id.
-- Default model: `omni-1.2-flash` (≈1 credit/s, any length 3–15 s, ≤10 s with an end frame). Veo
-  models cost a flat ~10 per clip; on lane B they only make Flow's default 8 s length.
+- Choosing the model (prices measured with live quotes; re-quote when it matters):
+  - `veo-lite`: a flat ~10 credits per clip (8 s at Flow's default length). The cheapest good
+    footage: generate 8 s and trim. On lane B it cannot make any other length.
+  - `omni-1.2-flash`: when a shot needs a set length (3–15 s, ≤10 s with an end frame) or up to 7
+    reference images. About **3 credits/s at 720p**. Always pass `--resolution 720p`: Flow's default
+    is 360p (1 credit/s), which is draft quality only.
 
 **When the gate says ask (exit 10)**, show its message as is: it already offers to raise the budget,
 simplify shots or switch shots to animation. Then: raise → `ledger.py raise video-plan.json --budget

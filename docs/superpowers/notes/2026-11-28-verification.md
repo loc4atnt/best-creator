@@ -49,3 +49,10 @@ macOS `/Applications/Google Chrome.app` (present); Windows `%ProgramFiles%\Googl
 2. Plan Task 5 linear gains (1.0/0.3/0.0) → dB gains via `audio.py --gain` (0/−10/−96), stored in `tool_facts.json.gain_db`.
 3. Narration has no render.py input → two-stage render (stage A: clips+join+overlays; narration premix by ffmpeg; stage B: audio/loudness/export/check).
 4. Veo duration is fixed on lane B → `plan.py` `MODEL_DURATION` uses `lane_b_durations: default-only` (only 8 s allowed for Veo on lane B).
+
+## Correction (after eval round 1)
+The 5-credit quote for `omni-1.2-flash --duration 5` was at Flow's **default resolution, 360p**. At
+`--resolution 720p` the same clip quotes **15 credits** (3 credits/s; `quote_omni12_5s_720p.json`).
+Default model is therefore **veo-lite** (flat ~10 per 8 s clip); Omni at 720p is for shots that need a
+set length or many references. `tool_facts.json` now prices Omni per second by resolution.
+The gflow session also changed Google account during the eval round (balance 1050 instead of 50).

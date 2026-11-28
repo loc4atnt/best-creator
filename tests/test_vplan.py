@@ -73,3 +73,9 @@ def test_iter_shots_order_and_get_shot_missing():
 
 def test_project_dir(tmp_path):
     assert vplan.project_dir(tmp_path / "video-plan.json") == tmp_path
+
+
+def test_resolution_enum():
+    plan = copy.deepcopy(load("ad_full.json"))
+    plan["chapters"][0]["shots"][0]["layers"][0]["resolution"] = "1080p"
+    assert [(i.code) for i in vplan.validate_structure(plan)] == ["ENUM"]

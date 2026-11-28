@@ -250,6 +250,7 @@ def _validate_shot(v: _V, shot: Any, sp: str, seen: dict[str, str]) -> None:
                 v.field(layer, "mode", lp, str, enum=_ENUMS["mode"])
                 v.field(layer, "model", lp, str)
                 v.field(layer, "character", lp, str, required=False, nullable=True)
+                v.field(layer, "resolution", lp, str, required=False, nullable=True, enum=("360p", "720p"))
                 refs = v.field(layer, "refs", lp, list, required=False)
                 for ri, r in enumerate(refs or []):
                     rp = f"{lp}.refs[{ri}]"

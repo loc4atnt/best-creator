@@ -198,3 +198,23 @@ def test_render_dry_run_integration(tmp_path):
     pj.write_text(json.dumps(proj), encoding="utf-8")
     r = subprocess.run([sys.executable, str(ffs / "scripts" / "render.py"), str(pj), "--dry-run"], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_sfx_stem_trims_leading_silence():
+    argv = asm.sfx_stem_argv([asm.SfxEvent(1.0, "pop.mp3", "s01", "pop")], 3.0, "o.wav")
+    assert "silenceremove=start_periods=1" in argv[argv.index("-filter_complex") + 1]
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_sfx_stem_onset_lands_on_cue(tmp_path):
+    pop = tmp_path / "pop.wav"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo:d=0.12",
+                    "-f", "lavfi", "-i", "sine=frequency=2000:duration=0.1:sample_rate=48000",
+                    "-filter_complex", "[1]aformat=channel_layouts=stereo[b];[0][b]concat=n=2:v=0:a=1", str(pop)], check=True)
+    out = tmp_path / "stem.wav"
+    subprocess.run(asm.sfx_stem_argv([asm.SfxEvent(1.0, str(pop), "s01", "pop")], 2.0, str(out)), check=True)
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(out), "-af", "silencedetect=noise=-40dB:d=0.05", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    import re
+    end = float(re.search(r"silence_end: ([\d.]+)", r.stderr).group(1))
+    assert abs(end - 1.0) <= 0.02, end

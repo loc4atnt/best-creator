@@ -60,12 +60,19 @@ def _allowed_duration(model: str, duration: float, lane: str, facts: dict) -> bo
     return True
 
 
-def clip_cost(model: str, duration_s: float, facts: dict) -> float:
+def clip_cost(model: str, duration_s: float, facts: dict, resolution: str | None = None) -> float:
     table = facts.get("video_credits", {})
     rate = table.get(model) or table.get("_fallback") or {"per_clip": 0}
+    if "per_second_by_resolution" in rate:
+        res = resolution or facts.get("default_resolution", "720p")
+        return rate["per_second_by_resolution"][res] * duration_s
     if "per_second" in rate:
         return rate["per_second"] * duration_s
     return rate.get("per_clip", 0)
+
+
+def _layer_cost(layer: dict, duration_s: float, facts: dict) -> float:
+    return clip_cost(layer["model"], duration_s, facts, layer.get("resolution"))
 
 
 def validate(plan: dict, facts: dict) -> list[Issue]:
@@ -104,6 +111,11 @@ def validate(plan: dict, facts: dict) -> list[Issue]:
                     add("error", lp, "GFLOW_UNAVAILABLE", "gflow is not available in this workspace; use HyperFrames or a user file")
                 if not _allowed_duration(layer["model"], dur, lane, facts):
                     add("error", f"{sp}.duration_s", "MODEL_DURATION", f"{layer['model']} cannot make a {dur:g} s clip" + (" on this account (lane B: Veo uses Flow's default length only)" if lane == "B" else ""))
+                res = layer.get("resolution")
+                if res and not facts.get("models", {}).get(layer["model"], {}).get("resolutions"):
+                    add("error", f"{lp}.resolution", "RESOLUTION_UNSUPPORTED", f"{layer['model']} has no resolution choice; remove `resolution`")
+                elif res == "360p":
+                    add("warning", f"{lp}.resolution", "LOW_RESOLUTION", "360p is draft quality; use 720p for anything published")
                 faces = (1 if layer.get("character") else 0) + sum(1 for r in layer.get("refs", []) if r.get("face"))
                 if faces > facts.get("max_face_refs", 1):
                     add("error", lp, "TWO_FACE_REFS", f"{faces} face-bearing references in one generation; gflow allows {facts.get('max_face_refs', 1)}")
@@ -155,7 +167,7 @@ def estimate(plan: dict, facts: dict) -> dict:
     remaining = 0.0
     for _, shot in iter_shots(plan):
         layer = _gflow_footage(shot)
-        cost = clip_cost(layer["model"], shot["duration_s"], facts) if layer else 0
+        cost = _layer_cost(layer, shot["duration_s"], facts) if layer else 0
         shots[shot["id"]] = cost
         if _rank(shot["status"]) < _rank("generated"):
             remaining += cost
@@ -181,7 +193,7 @@ def _chapter_action(chapter: dict, facts: dict) -> Action | None:
         return Action("stills", chapter["id"], by("planned"))
     if by("still_approved"):
         ids = by("still_approved")
-        cost = sum(clip_cost(_gflow_footage(s)["model"], s["duration_s"], facts) for s in gflow if s["id"] in ids)
+        cost = sum(_layer_cost(_gflow_footage(s), s["duration_s"], facts) for s in gflow if s["id"] in ids)
         return Action("video", chapter["id"], ids, cost)
     others = [s["id"] for s in shots if not _gflow_footage(s) and _rank(s["status"]) < _rank("generated")]
     if others:

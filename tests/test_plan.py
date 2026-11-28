@@ -126,28 +126,46 @@ def test_length_off_target_warns():
 
 def test_over_budget_estimate_warns():
     p = full()
-    p["budget"]["credits"] = 5
+    p["budget"]["credits"] = 20
     assert "OVER_BUDGET_ESTIMATE" in codes(p)
 
 
 def test_clip_cost():
-    assert planmod.clip_cost("omni-1.2-flash", 5, FACTS) == 5
+    assert planmod.clip_cost("omni-1.2-flash", 5, FACTS) == 15            # default resolution 720p: 3 credits/s
+    assert planmod.clip_cost("omni-1.2-flash", 5, FACTS, "720p") == 15
+    assert planmod.clip_cost("omni-1.2-flash", 5, FACTS, "360p") == 5
     assert planmod.clip_cost("veo-lite", 8, FACTS) == 10
     assert planmod.clip_cost("unknown-model", 8, FACTS) == 10
 
 
+def test_resolution_only_on_omni():
+    p = full()
+    footage(p, "s01")["resolution"] = "360p"
+    assert "RESOLUTION_UNSUPPORTED" not in codes(p)
+    footage(p, "s01")["model"] = "veo-lite"
+    vplan.get_shot(p, "s01")["duration_s"] = 8
+    assert "RESOLUTION_UNSUPPORTED" in codes(p)
+
+
+def test_360p_warns_as_draft_quality():
+    p = full()
+    footage(p, "s01")["resolution"] = "360p"
+    issues = planmod.validate(p, FACTS)
+    assert any(i.code == "LOW_RESOLUTION" and i.level == "warning" for i in issues)
+
+
 def test_estimate_worst_case_is_double():
     est = planmod.estimate(full(), FACTS)
-    assert est["shots"] == {"s01": 5, "s02": 0, "s03": 6}
-    assert est["total"] == 11
+    assert est["shots"] == {"s01": 15, "s02": 0, "s03": 18}
+    assert est["total"] == 33
     assert est["worst_case"] == 2 * est["total"]
-    assert est["remaining"] == 11
+    assert est["remaining"] == 33
 
 
 def test_remaining_excludes_generated():
     p = full()
     vplan.set_status(p, "s01", "generated")
-    assert planmod.estimate(p, FACTS)["remaining"] == 6
+    assert planmod.estimate(p, FACTS)["remaining"] == 18
 
 
 def kinds(p):
@@ -162,7 +180,7 @@ def test_next_actions_sequence():
     vplan.set_status(p, "s01", "still_approved")
     acts = planmod.next_actions(p, FACTS)
     assert [(a.kind, a.chapter_id) for a in acts] == [("video", "ch1"), ("stills", "ch2")]
-    assert acts[0].shot_ids == ["s01"] and acts[0].estimated_credits == 5
+    assert acts[0].shot_ids == ["s01"] and acts[0].estimated_credits == 15
     vplan.set_status(p, "s01", "qa_passed")
     assert kinds(p)[0] == ("produce", "ch1")
     vplan.set_status(p, "s02", "qa_passed")

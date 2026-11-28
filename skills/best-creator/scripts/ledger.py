@@ -157,7 +157,8 @@ def gate(plan_path, budget: str, next_cost: float, shot_ids=(), remaining: float
     warning = limit > 0 and used >= warn_at * limit and not _warn_acknowledged(rows, budget)
     if crossing or warning:
         suggest = math.ceil((used + (remaining if remaining is not None else next_cost)) / 50) * 50
-        batch = f"the next batch ({len(shot_ids)} shots)" if shot_ids else "the next batch"
+        n = len(shot_ids)
+        batch = f"the next batch ({n} shot{'s' if n != 1 else ''})" if shot_ids else "the next batch"
         return g("ask", f"Spent {used:g} of {limit:g} credits; {batch} needs ~{next_cost:g}. Raise the budget to "
                         f"{suggest:g}, simplify shots, or switch some shots to animation?")
     return g("continue")

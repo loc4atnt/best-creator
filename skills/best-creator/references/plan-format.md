@@ -38,7 +38,8 @@ edit: `python3 S/plan.py validate video-plan.json`.
   "id": "s01", "duration_s": 5, "description": "what the viewer sees", "status": "planned", "attempts": 0,
   "layers": [
     {"kind": "footage", "tool": "gflow", "mode": "t2v|i2v|r2v|extend", "model": "omni-1.2-flash",
-     "still": null, "character": null, "refs": [{"file": "assets/x.png", "face": false}], "brief": "motion prompt"},
+     "resolution": "720p", "still": null, "character": null, "refs": [{"file": "assets/x.png", "face": false}],
+     "brief": "motion prompt"},
     {"kind": "footage", "tool": "hyperframes", "brief": "full-frame animation"},
     {"kind": "footage", "tool": "user", "file": "assets/clip.mp4"},
     {"kind": "overlay", "tool": "hyperframes|ffmpeg-graphics", "brief": "arrow + label 'hand-made'"},
@@ -60,6 +61,8 @@ Rules worth knowing:
   the whole edit, so `assemble.py` refuses a mix. The last shot's transition is ignored.
 - `sfx[].at_s` is measured from the start of *that shot* (after trimming), so a pop stays on its
   label even when earlier shots change length.
+- `resolution` (Omni models only): `720p` for anything published; omitted means 720p in the estimate
+  but **pass `--resolution 720p` to gflow**, because Flow's own default is 360p.
 - `budget.credits` is the Flow budget. `hyperframes_credits` stays 0 unless the user asked for
   generated music.
 - `status`: planned → still_generated → still_approved → generated → qa_passed → composited.

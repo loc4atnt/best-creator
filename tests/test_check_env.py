@@ -195,3 +195,36 @@ def test_pending_safety_ack_does_not_degrade_mode(home, project):
     s = ce.summarize(checks(GOOD, home, project), "macos", "claude-code")
     assert s["mode"] == "full"
     assert s["gflow_needs_ack"] is True
+
+
+def test_transient_auth_failure_is_retried(home, project):
+    calls = {"n": 0}
+    base = fake_runner(GOOD)
+
+    def runner(argv, timeout=30):
+        if tuple(argv) == ("gflow", "auth", "status"):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                return ce.CmdResult(1, '{"event": "auth_migrated_fallback_probe_error"}\nSigned in to Google, but not to the Flow app', "")
+        return base(argv, timeout)
+
+    cs = by_id(ce.run_checks("macos", "claude-code", runner, home, project, path_exists=lambda p: True))
+    assert calls["n"] == 2
+    assert cs["gflow_auth"].ok is True and cs["gflow_lane"].found == "B"
+
+
+def test_default_runner_sets_gflow_lease_wait(monkeypatch, tmp_path):
+    monkeypatch.delenv("GFLOW_CLI_LEASE_WAIT_SECONDS", raising=False)
+    monkeypatch.setattr(ce, "resolve_exe", lambda name, os_name=None: "/bin/" + name)
+    seen = {}
+
+    class R:
+        returncode, stdout, stderr = 0, "", ""
+
+    def fake_run(argv, **kw):
+        seen["env"] = kw.get("env") or {}
+        return R()
+
+    monkeypatch.setattr(ce.subprocess, "run", fake_run)
+    ce.default_runner(["gflow", "auth", "status"])
+    assert seen["env"].get("GFLOW_CLI_LEASE_WAIT_SECONDS") == "120"

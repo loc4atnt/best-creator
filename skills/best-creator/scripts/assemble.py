@@ -141,7 +141,9 @@ def sfx_stem_argv(events: list[SfxEvent], total_s: float, out_path: str, ffmpeg:
     parts = []
     for i, e in enumerate(events):
         ms = int(round(e.abs_s * 1000))
-        parts.append(f"[{i}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms}[a{i}]")
+        # effect files often start with a little silence; trim it so the hit lands exactly on the cue
+        parts.append(f"[{i}:a]aformat=sample_rates=48000:channel_layouts=stereo,"
+                     f"silenceremove=start_periods=1:start_threshold=-50dB,adelay={ms}|{ms}[a{i}]")
     mix = "".join(f"[a{i}]" for i in range(len(events)))
     parts.append(f"{mix}amix=inputs={len(events)}:normalize=0:duration=longest,apad=whole_dur={total_s:.3f}[out]")
     argv += ["-filter_complex", ";".join(parts), "-map", "[out]", "-t", f"{total_s:.3f}", "-ar", "48000", "-ac", "2", out_path]
