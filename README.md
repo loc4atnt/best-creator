@@ -30,10 +30,10 @@ The rule it follows: **footage from gflow, drawing from HyperFrames, everything 
 
 ## Install
 
-The skill lives in `skills/best-creator/`. Replace `<owner>` with the GitHub account that hosts this repo.
+The skill lives in `skills/best-creator/`.
 
-- **Claude Code (plugin):** `/plugin marketplace add <owner>/best-creator`, then `/plugin install best-creator@best-creator`
-- **Any skills-compatible agent:** `npx skills add <owner>/best-creator`
+- **Claude Code (plugin):** `/plugin marketplace add loc4atnt/best-creator`, then `/plugin install best-creator@best-creator`
+- **Any skills-compatible agent:** `npx skills add loc4atnt/best-creator`
 - **By hand:** copy `skills/best-creator/` into your agent's skills folder (`~/.claude/skills`,
   `~/.agents/skills` for Codex, `~/.cursor/skills`).
 

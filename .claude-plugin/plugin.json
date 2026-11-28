@@ -3,7 +3,22 @@
   "displayName": "best-creator",
   "description": "Make any video with AI by orchestrating gflow-cli (Google Flow / Veo footage), HyperFrames (animation, callouts, titles, captions) and ffmpeg-skill (editing, audio mix, export): setup check, shot plan with credit estimate, approval gates, credit budget, sound effects and music.",
   "version": "0.1.0",
-  "author": {"name": "best-creator contributors"},
+  "author": {
+    "name": "loc4atnt",
+    "url": "https://github.com/loc4atnt"
+  },
   "license": "MIT",
-  "keywords": ["video", "ai-video", "veo", "google-flow", "hyperframes", "ffmpeg", "motion-graphics", "agent-skill", "claude-code"]
+  "keywords": [
+    "video",
+    "ai-video",
+    "veo",
+    "google-flow",
+    "hyperframes",
+    "ffmpeg",
+    "motion-graphics",
+    "agent-skill",
+    "claude-code"
+  ],
+  "homepage": "https://github.com/loc4atnt/best-creator",
+  "repository": "https://github.com/loc4atnt/best-creator"
 }

@@ -1,7 +1,10 @@
 {
   "name": "best-creator",
   "description": "best-creator: one skill that orchestrates gflow-cli, HyperFrames and ffmpeg-skill to make any video.",
-  "owner": {"name": "best-creator contributors"},
+  "owner": {
+    "name": "loc4atnt",
+    "url": "https://github.com/loc4atnt"
+  },
   "plugins": [
     {
       "name": "best-creator",
