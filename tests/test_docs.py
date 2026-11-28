@@ -25,7 +25,7 @@ def test_skill_md_is_short_and_names_real_commands():
     text = (SKILL / "SKILL.md").read_text()
     assert len(text.splitlines()) < 400
     scripts = {p.stem for p in (SKILL / "scripts").glob("*.py")}
-    for name, sub in re.findall(r"S/([a-z_]+)\.py ([a-z]+)", text):
+    for name, sub in re.findall(r"S/([a-z_]+)\.py ([a-z-]+)", text):
         assert name in scripts, name
         src = (SKILL / "scripts" / f"{name}.py").read_text()
         if sub not in ("video",):  # positional args like 'video-plan.json' are filtered below
