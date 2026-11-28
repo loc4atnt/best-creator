@@ -1,10 +1,19 @@
 {
-  "_synthetic": true,
-  "_note": "Shape inferred from image_t2i.json + VideoResult.quoted_credits (gflow max-credits PLAN). Replace with a real capture in Task 8.",
   "status": "ok",
   "command": "video i2v",
-  "project_id": "00000000-0000-0000-0000-000000000000",
-  "model": "omni_1_2_flash",
-  "quoted_credits": 5,
-  "videos": [{"media_name": "11111111-1111-1111-1111-111111111111", "local_path": "/tmp/project/footage/s01.mp4"}]
+  "media_id": "4e961bb5-19ad-4135-8570-b1b489897914",
+  "generation_status": "MEDIA_GENERATION_STATUS_SUCCESSFUL",
+  "succeeded": true,
+  "local_path": "footage/s01.mp4",
+  "failure_reasons": [],
+  "error_message": null,
+  "request": {
+    "model": "veo_3_1_lite",
+    "mode": "i2v",
+    "aspect": "landscape",
+    "duration": null,
+    "count": 1,
+    "seed": null
+  },
+  "quoted_credits": 10
 }

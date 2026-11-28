@@ -114,7 +114,7 @@ def test_parse_gflow_fixtures():
     g = FIX / "gflow"
     load = lambda n: json.loads((g / n).read_text())  # noqa: E731
     assert ledger.parse_gflow_result(load("image_t2i.json")) == (0.0, True, "no")
-    assert ledger.parse_gflow_result(load("video_success.json")) == (5.0, True, "yes")
+    assert ledger.parse_gflow_result(load("video_success.json")) == (10.0, True, "yes")
     assert ledger.parse_gflow_result(load("error_profile_locked.json")) == (None, False, "no")
     assert ledger.parse_gflow_result(load("quote_veo_lite.json")) == (None, False, "no")
     assert ledger.parse_gflow_result(load("error_charged_maybe.json")) == (None, False, "unknown")
@@ -134,7 +134,7 @@ def run(*args):
 def test_cli_gate_exit_codes_and_record_json(plan_path):
     r = run("record", plan_path, "--budget", "flow", "--shot", "s01", "--gflow-json", FIX / "gflow" / "video_success.json")
     assert r.returncode == 0, r.stderr
-    assert ledger.spent(plan_path.parent / "ledger.jsonl", "flow") == 5
+    assert ledger.spent(plan_path.parent / "ledger.jsonl", "flow") == 10
     assert run("gate", plan_path, "--budget", "flow", "--next-cost", 10).returncode == 0
     r = run("gate", plan_path, "--budget", "flow", "--next-cost", 600, "--json")
     assert r.returncode == 10 and json.loads(r.stdout)["decision"] == "ask"
