@@ -122,6 +122,14 @@ def validate(plan: dict, facts: dict) -> list[Issue]:
                 if sfx["source"] == "openverse" and not sfx.get("attribution"):
                     add("error", f"{xp}.attribution", "ATTRIBUTION_MISSING", "Openverse sounds need an attribution line for CREDITS.txt")
 
+    kinds = set()
+    for _, shot in shots[:-1]:
+        e = _edit(shot) or {}
+        t = e.get("transition_out") or {"type": "cut", "duration_s": 0}
+        kinds.add((t["type"], float(t["duration_s"]) if t["type"] == "crossfade" else 0.0))
+    if len(kinds) > 1:
+        add("error", "chapters", "MIXED_TRANSITIONS", f"every shot must use the same transition (the renderer takes one for the whole edit); found {sorted(kinds)}")
+
     music = plan["audio"]["music"]
     hf_cap = plan["budget"]["hyperframes_credits"]
     if music["source"] == "generated" and hf_cap <= 0:

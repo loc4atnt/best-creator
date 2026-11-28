@@ -84,11 +84,12 @@ price.
 
 Show the user a compact shot table (id, length, what's on screen, which tool), the estimate, the worst
 case, and the music/narration/captions choices. **Nothing paid happens before they approve.** On
-approval, read the balance and start the ledger:
+approval, start the ledger. Do this for every video, even one with no gflow, because it also writes
+the HyperFrames credit limit:
 
 ```bash
-gflow credits user --json                       # field "credits"
-python3 S/ledger.py init video-plan.json --balance <credits>
+gflow credits user --json                       # field "credits" (skip when the plan has no gflow layers)
+python3 S/ledger.py init video-plan.json [--balance <credits>]
 ```
 
 ## 4. Produce — driven by `plan.py next`
@@ -143,9 +144,11 @@ The order matters because overlays and sound effects are timed against the *fina
    `python3 S/assemble.py snap video-plan.json --beats beats.json`.
 2. **Trim** each shot with ffmpeg-skill (`cut.py`, `fit.py`) to its `trim` / `target_duration_s` →
    `outputs.trimmed`, then measure it: `python3 S/assemble.py probe video-plan.json <shot> <file>`.
-3. **Overlays**: one HyperFrames composition per overlay layer, sized and timed to that probe
-   (width × height, project fps, probed duration), root background transparent, rendered with
-   `--format mov`. Paths → `outputs.overlays`.
+3. **Overlays**: one HyperFrames composition per overlay layer (e.g. `hf/<shot>_ov1/`), sized and
+   timed to that probe (width × height, project fps, probed duration), root background transparent,
+   rendered with `--format mov`. Right after creating each HyperFrames project folder, run
+   `python3 S/ledger.py hf-limit video-plan.json --dir <that folder>`: HyperFrames reads its credit
+   limit from its own project folder. Paths → `outputs.overlays`.
 4. **Sound effects** via HyperFrames `media-use`, free sources only (bundled set first). Put each
    file path into its `sound.sfx[].file`; Openverse sounds need `attribution`.
 5. **Assemble**:

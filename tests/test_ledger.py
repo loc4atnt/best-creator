@@ -145,3 +145,16 @@ def test_cli_record_unknown_charge_asks_for_reconcile(plan_path):
     r = run("record", plan_path, "--budget", "flow", "--shot", "s01", "--gflow-json", FIX / "gflow" / "error_charged_maybe.json")
     assert r.returncode == 10
     assert "reconcile" in r.stdout
+
+
+def test_video_success_without_price_is_unknown():
+    obj = {"status": "ok", "command": "video i2v", "videos": [{"media_name": "x"}]}
+    assert ledger.parse_gflow_result(obj) == (None, True, "unknown")
+
+
+def test_hf_limit_written_into_composition_dir(plan_path, tmp_path):
+    comp = plan_path.parent / "hf" / "s01_ov1"
+    comp.mkdir(parents=True)
+    r = run("hf-limit", plan_path, "--dir", comp)
+    assert r.returncode == 0, r.stderr
+    assert json.loads((comp / ".hyperframes" / "credit-limit.json").read_text()) == {"credits": 0}

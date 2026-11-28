@@ -271,7 +271,9 @@ def run_checks(os_name: str, agent: str, runner: Runner, home: Path, project: Pa
 
 def summarize(checks: list[Check], os_name: str, agent: str) -> dict:
     def ready(tool):
-        return all(c.ok for c in checks if c.tool in (tool, "base") and c.level != "optional")
+        # a pending safety acknowledgement is a conversation step, not a broken install
+        return all(c.ok for c in checks if c.tool in (tool, "base") and c.level != "optional" and c.id != "gflow_safety_ack")
+    needs_ack = any(c.id == "gflow_safety_ack" and not c.ok for c in checks)
     rd = {"gflow": ready("gflow"), "ffmpeg_skill": ready("ffmpeg_skill"), "hyperframes": ready("hyperframes")}
     mode = "blocked" if not (rd["ffmpeg_skill"] and rd["hyperframes"]) else ("full" if rd["gflow"] else "no-gflow")
     lane = next((c.found for c in checks if c.id == "gflow_lane"), "unavailable") or "unavailable"
@@ -281,7 +283,7 @@ def summarize(checks: list[Check], os_name: str, agent: str) -> dict:
             continue
         step = f"! {c.fix}" if c.who == "user" and not c.instruction else c.fix
         (user_steps if c.who == "user" else agent_steps).append(step)
-    return {"os": os_name, "agent": agent, "mode": mode, "lane": lane, "ready": rd,
+    return {"os": os_name, "agent": agent, "mode": mode, "lane": lane, "ready": rd, "gflow_needs_ack": needs_ack and rd["gflow"],
             "agent_steps": list(dict.fromkeys(agent_steps)), "user_steps": list(dict.fromkeys(user_steps)),
             "checks": [asdict(c) for c in checks]}
 
@@ -299,6 +301,8 @@ def _report(s: dict) -> str:
     if s["user_steps"]:
         lines.append("\nAsk the user to run (in the prompt):")
         lines += [f"  {x}" for x in s["user_steps"]]
+    if s.get("gflow_needs_ack"):
+        lines.append("\ngflow is installed and signed in; before its first use, the user must accept its account-safety notes (see above).")
     if s["mode"] == "no-gflow":
         lines.append("\nWithout gflow: videos can use HyperFrames animation and the user's own footage, but no generated real-looking footage.")
     return "\n".join(lines)

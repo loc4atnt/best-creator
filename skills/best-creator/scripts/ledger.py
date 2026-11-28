@@ -9,6 +9,7 @@
   ledger.py ack PLAN --budget B
   ledger.py reconcile PLAN --balance N
   ledger.py summary PLAN [--json]
+  ledger.py hf-limit PLAN --dir DIR      write .hyperframes/credit-limit.json into a HyperFrames project dir
 
 Two budgets: "flow" (gflow video credits, always) and "hyperframes" (generated music, only when
 the user asked for it). `.hyperframes/credit-limit.json` is always written so HyperFrames refuses
@@ -76,8 +77,12 @@ def init(plan_path, start_balance: float | None = None) -> Path:
 def parse_gflow_result(obj: dict) -> tuple[float | None, bool, str]:
     """(credits, ok, charged) from a gflow --json result; charged is "yes", "no" or "unknown"."""
     if obj.get("status") == "ok":
-        credits = float(obj.get("quoted_credits") or 0)
-        return credits, True, "yes" if credits > 0 else "no"
+        if obj.get("quoted_credits") is not None:
+            credits = float(obj["quoted_credits"])
+            return credits, True, "yes" if credits > 0 else "no"
+        if str(obj.get("command", "")).startswith("video") or "videos" in obj:
+            return None, True, "unknown"  # a finished video with no readable price: reconcile from the balance
+        return 0.0, True, "no"  # images spend no credits
     err = obj.get("error") or {}
     charged = {"yes": "yes", "no": "no"}.get(err.get("charged"), "unknown")
     credits = float(err["quoted"]) if charged == "yes" and err.get("quoted") is not None else None
@@ -211,6 +216,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("ack"); p.add_argument("plan"); p.add_argument("--budget", choices=BUDGETS, required=True)
     p = sub.add_parser("reconcile"); p.add_argument("plan"); p.add_argument("--balance", type=float, required=True)
     p = sub.add_parser("summary"); p.add_argument("plan"); p.add_argument("--json", action="store_true")
+    p = sub.add_parser("hf-limit"); p.add_argument("plan"); p.add_argument("--dir", required=True)
     a = ap.parse_args(argv)
 
     if a.cmd == "init":
@@ -251,6 +257,10 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "reconcile":
         gap = reconcile(a.plan, a.balance)
         print(f"recorded {gap:g} unaccounted credits" if gap else "ledger matches the balance")
+        return 0
+    if a.cmd == "hf-limit":
+        plan = vplan.load_plan(a.plan)
+        print(write_hf_credit_limit(Path(a.dir), plan["budget"]["hyperframes_credits"]))
         return 0
     if a.cmd == "summary":
         s = summary(a.plan)

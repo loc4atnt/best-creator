@@ -188,3 +188,10 @@ def test_instruction_fix_is_not_a_bang_command(home, project):
     s = ce.summarize(checks(GOOD, home, project), "macos", "claude-code")
     ack = [x for x in s["user_steps"] if "DISCLAIMER" in x]
     assert ack and not ack[0].startswith("! ")
+
+
+def test_pending_safety_ack_does_not_degrade_mode(home, project):
+    (project / ".best-creator" / "gflow-safety-ack").unlink()
+    s = ce.summarize(checks(GOOD, home, project), "macos", "claude-code")
+    assert s["mode"] == "full"
+    assert s["gflow_needs_ack"] is True

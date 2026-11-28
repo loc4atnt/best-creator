@@ -191,3 +191,9 @@ def test_cli_status_and_next(tmp_path):
     assert r.returncode == 0, r.stderr
     r = subprocess.run([sys.executable, str(SCRIPT), "next", str(path), "--json"], capture_output=True, text=True)
     assert json.loads(r.stdout)[0]["kind"] == "approve_stills"
+
+
+def test_mixed_transitions_caught_at_validate():
+    p = full()
+    vplan.get_shot(p, "s02")["layers"][1]["transition_out"] = {"type": "cut", "duration_s": 0}
+    assert "MIXED_TRANSITIONS" in codes(p)
