@@ -6,7 +6,7 @@
 |---|---|
 | `ledger.py gate` exit 10 (≥ 80 % spent, or next batch would cross the budget) | Show its message: raise the budget, simplify shots, or switch shots to animation. Act on the answer (`raise`, `ack`, or edit the plan). |
 | `ledger.py gate` exit 20 | No-spend mode, or generated music without a cap. Use a free route. |
-| A shot failed its quality check on both paid attempts | Reword the prompt, make the shot in HyperFrames or from a user file, or approve one more paid attempt. |
+| A shot failed its quality check on both paid attempts | Reword the prompt, make the shot in HyperFrames or from a user file, or approve one more paid attempt (`ledger.py allow video-plan.json --shot <id>`). |
 | A step only the user can do | Print it as `! <command>` and wait. |
 | gflow's daily image quota is used up | Say so. Stills resume tomorrow from the plan's statuses; nothing is lost. |
 
@@ -28,9 +28,12 @@
 `ledger.py record` exits 10, so read the balance and run `ledger.py reconcile`. Before retrying after a
 `maybe`, check the Flow project for a finished clip: it may already exist.
 
-**Resuming after an interruption:** run `gflow credits user --json` and
-`ledger.py reconcile video-plan.json --balance <credits>` before any new spend, so a charge the last
-session never recorded still counts.
+**Resuming after an interruption:** before any new spend, run
+`gflow credits user --json > gflow/balance.json` and
+`ledger.py resume video-plan.json --credits-json gflow/balance.json`. It records every `gflow/*.json`
+result not yet in the ledger (a file already recorded is skipped), then reconciles whatever is left
+against the balance. If the balance went *up* (a top-up, a refill, another Google account), it refuses
+to guess: check which account is signed in (`gflow auth status`) and record known charges by hand.
 
 ## Assembly errors (`assemble.py`)
 
@@ -39,6 +42,7 @@ session never recorded still counts.
 | `PROBE_MISSING` | Run `assemble.py probe video-plan.json <shot> <file>` on that shot's trimmed or final clip. |
 | `MIXED_TRANSITIONS` | Give every shot the same `transition_out` type and length. |
 | `SFX_PAST_PROBE` | The cue is after the end of the trimmed shot: move `at_s` or trim less. |
+| `NARRATION_FILE_MISSING` / `MUSIC_FILE_MISSING` | The plan promises narration or music but the file isn't there: make or source it, or set that source to `none`. |
 | `SFX_FILE_MISSING` | Source the effect with HyperFrames `media-use` and put the path in `sfx[].file`. |
 | `FOOTAGE_MISSING` / `NOT_COMPOSITED` | That shot hasn't been generated or composited yet: check `plan.py next`. |
 | render `check` FAIL | Read the failing rows (`check.py` explains each). Loudness and format fail rows are usually fixed by the export preset; content rows (black or frozen frames) point at a bad shot. |

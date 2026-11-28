@@ -6,6 +6,7 @@ only checks shape: required fields, types, enums and unique ids.
 from __future__ import annotations
 
 import json
+import math
 import os
 import tempfile
 from dataclasses import dataclass
@@ -127,6 +128,9 @@ class _V:
             return None
         if not isinstance(v, types):
             self.err(p, "TYPE", f"expected {_tname(types)}, got {type(v).__name__}")
+            return None
+        if isinstance(v, float) and not math.isfinite(v):
+            self.err(p, "RANGE", "must be a finite number")
             return None
         if enum is not None and v not in enum:
             self.err(p, "ENUM", f"{v!r} is not one of {', '.join(enum)}")

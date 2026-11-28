@@ -215,3 +215,32 @@ def test_mixed_transitions_caught_at_validate():
     p = full()
     vplan.get_shot(p, "s02")["layers"][1]["transition_out"] = {"type": "cut", "duration_s": 0}
     assert "MIXED_TRANSITIONS" in codes(p)
+
+
+def test_i5_generated_gflow_shot_needs_qa_before_done():
+    p = full()
+    for sid in ("s02", "s03"):
+        vplan.set_status(p, sid, "qa_passed")
+    vplan.set_status(p, "s01", "generated")
+    acts = planmod.next_actions(p, FACTS)
+    assert (acts[0].kind, acts[0].shot_ids) == ("qa", ["s01"])
+
+
+def test_i9_unpriced_and_retiring_models_warn():
+    p = full()
+    p["gflow"]["lane"] = "A"
+    footage(p, "s01")["model"] = "veo-fast"
+    vplan.get_shot(p, "s01")["duration_s"] = 8
+    vplan.get_shot(p, "s01")["layers"][2]["trim"] = [0.2, 7.5]
+    got = codes(p)
+    assert "UNPRICED_MODEL" in got and "MODEL_RETIRING" in got
+
+
+def test_i7_cli_prints_unicode_with_cp1252_stdout(tmp_path):
+    import os
+    path = tmp_path / "Dự án" / "video-plan.json"
+    path.parent.mkdir()
+    vplan.save_plan(full(), path)
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+    r = subprocess.run([sys.executable, str(SCRIPT), "status", str(path), "s01", "still_generated"], capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stderr

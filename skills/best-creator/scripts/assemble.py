@@ -227,6 +227,17 @@ def build_stage_b(plan: dict, src: str, sfx_stem: str | None) -> dict:
     return proj
 
 
+def check_audio_inputs(plan: dict, project: Path) -> None:
+    """Narration and music the plan promises must exist before rendering, or they would be silently dropped."""
+    nar, mus = plan["audio"]["narration"], plan["audio"]["music"]
+    if nar["source"] != "none" and not (nar.get("file") and (Path(project) / nar["file"]).exists()):
+        raise PlanError([Issue("error", "audio.narration.file", "NARRATION_FILE_MISSING",
+                               f"narration is '{nar['source']}' but its file {nar.get('file')!r} is missing; record or generate it first")])
+    if mus["source"] != "none" and not (mus.get("file") and (Path(project) / mus["file"]).exists()):
+        raise PlanError([Issue("error", "audio.music.file", "MUSIC_FILE_MISSING",
+                               f"music is '{mus['source']}' but its file {mus.get('file')!r} is missing; source it first or set music to none")])
+
+
 def write_credits(plan: dict, out_path) -> Path | None:
     lines = []
     for _, shot in iter_shots(plan):
@@ -274,6 +285,9 @@ def _probe(ffs: Path, file: str, cwd: Path) -> dict:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("probe"); p.add_argument("plan"); p.add_argument("shot"); p.add_argument("file")
@@ -334,6 +348,7 @@ def main(argv: list[str] | None = None) -> int:
                 shot["status"] = "composited"
                 vplan.save_plan(plan, a.plan)
             return 0
+        check_audio_inputs(plan, project)
         timeline = compute_timeline(plan)
         events = sfx_events(plan, timeline)
         total = timeline[-1].start_s + timeline[-1].duration_s if timeline else 0

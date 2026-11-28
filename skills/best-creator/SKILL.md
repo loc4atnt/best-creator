@@ -88,8 +88,8 @@ approval, start the ledger. Do this for every video, even one with no gflow, bec
 the HyperFrames credit limit:
 
 ```bash
-gflow credits user --json                       # field "credits" (skip when the plan has no gflow layers)
-python3 S/ledger.py init video-plan.json [--balance <credits>]
+gflow credits user --json > gflow/balance_start.json      # skip when the plan has no gflow layers
+python3 S/ledger.py init video-plan.json --credits-json gflow/balance_start.json   # no-gflow plan: just init
 ```
 
 ## 4. Produce — driven by `plan.py next`
@@ -102,6 +102,7 @@ chapter 1's video renders):
 |---|---|
 | `stills` | For each listed gflow shot, make a key still with `gflow image t2i ... --aspect <a> --json --out stills/` (free; daily quota). Put the path in `outputs.still`, set status `still_generated`. |
 | `approve_stills` | ✋ Show the user those stills (approval 2 for chapter 1; one quick look per later chapter). Redo any they reject (still free). Approved → `still_approved`. |
+| `qa` | A generated clip waits for its quality check (below). Pass → `qa_passed`; fail → back to `still_approved` for one retry. |
 | `video` | Gate, then generate (below). |
 | `produce` | Non-gflow footage: a full-frame HyperFrames render, or the user's file. Set `outputs.footage`, look at a frame, then `qa_passed`. |
 
@@ -118,13 +119,18 @@ gflow video i2v --initial-frame <still> "<motion prompt>" --model <model> [--dur
 python3 S/ledger.py record video-plan.json --budget flow --shot <id> --gflow-json gflow/<id>.json
 ```
 
-- Record **every** result, failures included: a failed call can still be billed (`charged`). If
-  `record` exits 10 (gflow cannot tell whether it charged), read `gflow credits user --json` and run
-  `ledger.py reconcile video-plan.json --balance <credits>`.
+- Record **every** result, failures included: a failed call can still be billed (`charged`).
+  Recording the same file twice is harmless. If `record` exits 10 (gflow cannot tell whether it
+  charged), run `gflow credits user --json > gflow/balance.json` and
+  `ledger.py reconcile video-plan.json --credits-json gflow/balance.json`.
+- **Resuming after an interruption**, before any new spend:
+  `ledger.py resume video-plan.json --credits-json gflow/balance.json` records every `gflow/*.json`
+  not yet in the ledger, then reconciles the rest against the real balance.
 - On success put the clip path in `outputs.footage` and set status `generated`.
 - Then check the clip with gflow `video-production`'s quality gate (its `clip_qa.py`) and look at
-  frames across the whole clip, not just the first. Pass → `qa_passed`. Fail → one retry with a
-  better prompt. The gate stops you at 2 paid attempts per shot.
+  frames across the whole clip, not just the first. Pass → `qa_passed`. Fail → status back to
+  `still_approved` and one retry with a better prompt. The gate stops you at 2 paid attempts per
+  shot; if the user approves another, run `ledger.py allow video-plan.json --shot <id>`.
 - Make one Flow project per video (`gflow project create --name "<title>" --json`) and reuse its id.
 - Choosing the model (prices measured with live quotes; re-quote when it matters):
   - `veo-lite`: a flat ~10 credits per clip (8 s at Flow's default length). The cheapest good
@@ -151,8 +157,9 @@ The order matters because overlays and sound effects are timed against the *fina
 3. **Overlays**: one HyperFrames composition per overlay layer (e.g. `hf/<shot>_ov1/`), sized and
    timed to that probe (width × height, project fps, probed duration), root background transparent,
    rendered with `--format mov`. Right after creating each HyperFrames project folder, run
-   `python3 S/ledger.py hf-limit video-plan.json --dir <that folder>`: HyperFrames reads its credit
-   limit from its own project folder. Paths → `outputs.overlays`.
+   `python3 S/ledger.py hf-limit video-plan.json --dir <that folder>` (limit 0): HyperFrames reads
+   its credit limit from its own project folder. Only the one folder that makes generated music gets
+   `--music` (the user's cap). Paths → `outputs.overlays`.
 4. **Sound effects** via HyperFrames `media-use`, free sources only (bundled set first). Put each
    file path into its `sound.sfx[].file`; Openverse sounds need `attribution`.
 5. **Assemble**:

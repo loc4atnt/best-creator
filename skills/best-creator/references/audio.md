@@ -13,12 +13,12 @@ one source and one place where it gets mixed (ffmpeg-skill).
 | More effects | Openverse via `media-use` | Free, usually CC BY: **credit required** → `attribution` in the plan → `CREDITS.txt`. |
 | More effects and music | HeyGen catalog via `media-use` | Needs the free HeyGen sign-in. Terms for published/commercial videos are **not verified**: tell the user where the track came from and let them decide. |
 | Background music | user's file → HeyGen catalog → none | No music is a valid choice. A quiet video beats a mismatched one. |
-| Generated music | `media-use generate` | Costs HyperFrames credits. **Only when the user asks.** Set `budget.hyperframes_credits` to their cap and run `ledger.py raise video-plan.json --budget hyperframes --to <cap>` (rewrites `.hyperframes/credit-limit.json`). |
+| Generated music | `media-use generate` | Costs HyperFrames credits. **Only when the user asks.** Run `ledger.py raise video-plan.json --budget hyperframes --to <cap>`, then make the music in its own HyperFrames folder and give only that folder the cap: `ledger.py hf-limit video-plan.json --dir <music folder> --music`. Every other HyperFrames folder keeps limit 0. |
 | Narration | user recording · gflow `audio narrate` (Edge/Gemini voices, needs `gflow-cli[tts]`) · HyperFrames local TTS (`npx hyperframes tts`, Kokoro) | |
 
 Every HyperFrames helper must be told "free sources only — do not call `media-use generate`" unless
-music is `generated`. `.hyperframes/credit-limit.json` (written as `{"credits": 0}` by
-`ledger.py init`) makes HyperFrames refuse paid calls by itself as a second safety net.
+music is `generated`. `.hyperframes/credit-limit.json` (`{"credits": 0}`, written by `ledger.py init` and `hf-limit` into
+each HyperFrames folder) makes HyperFrames refuse paid calls by itself as a second safety net.
 
 ## Per-shot scene sound (`sound.scene`)
 

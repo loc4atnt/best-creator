@@ -111,6 +111,10 @@ def validate(plan: dict, facts: dict) -> list[Issue]:
                     add("error", lp, "GFLOW_UNAVAILABLE", "gflow is not available in this workspace; use HyperFrames or a user file")
                 if not _allowed_duration(layer["model"], dur, lane, facts):
                     add("error", f"{sp}.duration_s", "MODEL_DURATION", f"{layer['model']} cannot make a {dur:g} s clip" + (" on this account (lane B: Veo uses Flow's default length only)" if lane == "B" else ""))
+                if layer["model"] not in facts.get("video_credits", {}):
+                    add("warning", f"{lp}.model", "UNPRICED_MODEL", f"no measured price for {layer['model']}; the estimate uses a {clip_cost(layer['model'], dur, facts):g}-credit fallback — get a live quote with --max-credits 0")
+                if facts.get("models", {}).get(layer["model"], {}).get("retires_on"):
+                    add("warning", f"{lp}.model", "MODEL_RETIRING", f"{layer['model']} retires on {facts['models'][layer['model']]['retires_on']}; prefer veo-lite or omni-1.2-flash")
                 res = layer.get("resolution")
                 if res and not facts.get("models", {}).get(layer["model"], {}).get("resolutions"):
                     add("error", f"{lp}.resolution", "RESOLUTION_UNSUPPORTED", f"{layer['model']} has no resolution choice; remove `resolution`")
@@ -177,7 +181,7 @@ def estimate(plan: dict, facts: dict) -> dict:
 
 @dataclass
 class Action:
-    kind: str  # "stills" | "approve_stills" | "video" | "produce" | "done"
+    kind: str  # "stills" | "approve_stills" | "qa" | "video" | "produce" | "done"
     chapter_id: str | None
     shot_ids: list[str] = field(default_factory=list)
     estimated_credits: float = 0
@@ -191,6 +195,8 @@ def _chapter_action(chapter: dict, facts: dict) -> Action | None:
         return Action("approve_stills", chapter["id"], by("still_generated"))
     if by("planned"):
         return Action("stills", chapter["id"], by("planned"))
+    if by("generated"):
+        return Action("qa", chapter["id"], by("generated"))
     if by("still_approved"):
         ids = by("still_approved")
         cost = sum(_layer_cost(_gflow_footage(s), s["duration_s"], facts) for s in gflow if s["id"] in ids)
@@ -232,6 +238,9 @@ def _print_issues(issues: list[Issue]) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("validate", "estimate", "next"):

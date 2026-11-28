@@ -218,3 +218,17 @@ def test_sfx_stem_onset_lands_on_cue(tmp_path):
     import re
     end = float(re.search(r"silence_end: ([\d.]+)", r.stderr).group(1))
     assert abs(end - 1.0) <= 0.02, end
+
+
+def test_i8_missing_narration_and_music_files_are_errors(tmp_path):
+    p = base_plan()
+    p["audio"]["narration"] = {"source": "user", "file": None, "script": None}
+    with pytest.raises(vplan.PlanError) as e:
+        asm.check_audio_inputs(p, tmp_path)
+    assert e.value.issues[0].code == "NARRATION_FILE_MISSING"
+    p["audio"]["narration"] = {"source": "none", "file": None, "script": None}
+    with pytest.raises(vplan.PlanError) as e:
+        asm.check_audio_inputs(p, tmp_path)  # music file assets/music.wav does not exist in tmp_path
+    assert e.value.issues[0].code == "MUSIC_FILE_MISSING"
+    (tmp_path / "assets").mkdir(); (tmp_path / "assets" / "music.wav").write_bytes(b"x")
+    asm.check_audio_inputs(p, tmp_path)
