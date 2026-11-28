@@ -12,7 +12,7 @@ import assemble as asm
 import vplan
 
 FIX = Path(__file__).parent / "fixtures"
-INIT_KEYS = set(json.loads((FIX / "ffmpeg_skill" / "project.init.json").read_text()))
+INIT_KEYS = set(json.loads((FIX / "ffmpeg_skill" / "project.init.json").read_text(encoding="utf-8")))
 FFS = Path("/ffs")
 
 
@@ -196,7 +196,7 @@ def test_render_dry_run_integration(tmp_path):
     proj = asm.build_stage_a(p, asm.compute_timeline(p))
     pj = tmp_path / "stage_a.json"
     pj.write_text(json.dumps(proj), encoding="utf-8")
-    r = subprocess.run([sys.executable, str(ffs / "scripts" / "render.py"), str(pj), "--dry-run"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(ffs / "scripts" / "render.py"), str(pj), "--dry-run"], capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0, r.stdout + r.stderr
 
 
@@ -214,7 +214,7 @@ def test_sfx_stem_onset_lands_on_cue(tmp_path):
     out = tmp_path / "stem.wav"
     subprocess.run(asm.sfx_stem_argv([asm.SfxEvent(1.0, str(pop), "s01", "pop")], 2.0, str(out)), check=True)
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(out), "-af", "silencedetect=noise=-40dB:d=0.05", "-f", "null", "-"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8")
     import re
     end = float(re.search(r"silence_end: ([\d.]+)", r.stderr).group(1))
     assert abs(end - 1.0) <= 0.02, end

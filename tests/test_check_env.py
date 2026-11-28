@@ -6,14 +6,14 @@ import pytest
 import check_env as ce
 
 FIX = Path(__file__).parent / "fixtures"
-FFMPEG_FULL = (FIX / "ffmpeg" / "version_ffmpeg_full.txt").read_text()
-FFMPEG_PLAIN = (FIX / "ffmpeg" / "version_homebrew_plain.txt").read_text()
+FFMPEG_FULL = (FIX / "ffmpeg" / "version_ffmpeg_full.txt").read_text(encoding="utf-8")
+FFMPEG_PLAIN = (FIX / "ffmpeg" / "version_homebrew_plain.txt").read_text(encoding="utf-8")
 FFMPEG_NO_ASS = FFMPEG_PLAIN
-AUTH_B = (FIX / "gflow" / "auth_status.txt").read_text()
-GFLOW_DOCTOR = (FIX / "gflow" / "doctor.json").read_text()
-FFS_DOCTOR = (FIX / "ffmpeg_skill" / "doctor.json").read_text()
-HF_DOCTOR = (FIX / "hyperframes_doctor.json").read_text()
-HF_AUTH_NO = (FIX / "hyperframes_auth_status.txt").read_text()
+AUTH_B = (FIX / "gflow" / "auth_status.txt").read_text(encoding="utf-8")
+GFLOW_DOCTOR = (FIX / "gflow" / "doctor.json").read_text(encoding="utf-8")
+FFS_DOCTOR = (FIX / "ffmpeg_skill" / "doctor.json").read_text(encoding="utf-8")
+HF_DOCTOR = (FIX / "hyperframes_doctor.json").read_text(encoding="utf-8")
+HF_AUTH_NO = (FIX / "hyperframes_auth_status.txt").read_text(encoding="utf-8")
 
 GOOD = {
     ("uv", "--version"): (0, "uv 0.12.13 (Homebrew)"),
@@ -161,7 +161,7 @@ def test_missing_executable_is_127(monkeypatch, tmp_path):
 def test_env_json_written(home, project, monkeypatch):
     monkeypatch.setattr(ce, "default_runner", fake_runner(GOOD))
     ce.main(["--project", str(project), "--home", str(home), "--agent", "claude-code", "--json"])
-    env = json.loads((project / ".best-creator" / "env.json").read_text())
+    env = json.loads((project / ".best-creator" / "env.json").read_text(encoding="utf-8"))
     assert {"os", "agent", "ffmpeg_skill_dir", "hyperframes_cmd", "gflow_cmd", "lane", "checked_at"} <= set(env)
     assert env["ffmpeg_skill_dir"].endswith("ffmpeg-skill")
     assert env["lane"] == "B"

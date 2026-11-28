@@ -193,11 +193,11 @@ def test_cli_validate_exit_codes(tmp_path):
     vplan.get_shot(bad, "s01")["sound"]["sfx"][0]["at_s"] = 99
     path = tmp_path / "video-plan.json"
     vplan.save_plan(bad, path)
-    r = subprocess.run([sys.executable, str(SCRIPT), "validate", str(path)], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(SCRIPT), "validate", str(path)], capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 1
     assert "SFX_OUT_OF_SHOT" in r.stdout
     vplan.save_plan(full(), path)
-    r = subprocess.run([sys.executable, str(SCRIPT), "validate", str(path), "--json"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(SCRIPT), "validate", str(path), "--json"], capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0
     assert json.loads(r.stdout)["errors"] == []
 
@@ -205,9 +205,9 @@ def test_cli_validate_exit_codes(tmp_path):
 def test_cli_status_and_next(tmp_path):
     path = tmp_path / "video-plan.json"
     vplan.save_plan(full(), path)
-    r = subprocess.run([sys.executable, str(SCRIPT), "status", str(path), "s01", "still_generated"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(SCRIPT), "status", str(path), "s01", "still_generated"], capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0, r.stderr
-    r = subprocess.run([sys.executable, str(SCRIPT), "next", str(path), "--json"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(SCRIPT), "next", str(path), "--json"], capture_output=True, text=True, encoding="utf-8")
     assert json.loads(r.stdout)[0]["kind"] == "approve_stills"
 
 
@@ -242,5 +242,5 @@ def test_i7_cli_prints_unicode_with_cp1252_stdout(tmp_path):
     path.parent.mkdir()
     vplan.save_plan(full(), path)
     env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
-    r = subprocess.run([sys.executable, str(SCRIPT), "status", str(path), "s01", "still_generated"], capture_output=True, text=True, env=env)
+    r = subprocess.run([sys.executable, str(SCRIPT), "status", str(path), "s01", "still_generated"], capture_output=True, text=True, encoding="utf-8", env=env)
     assert r.returncode == 0, r.stderr

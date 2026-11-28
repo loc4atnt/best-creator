@@ -30,12 +30,12 @@ def spend(p, credits, shot="s01", ok=True):
 
 def test_init_writes_hf_limit_zero(plan_path):
     limit = plan_path.parent / ".hyperframes" / "credit-limit.json"
-    assert json.loads(limit.read_text()) == {"credits": 0}
+    assert json.loads(limit.read_text(encoding="utf-8")) == {"credits": 0}
 
 
 def test_init_is_idempotent(plan_path):
     ledger.init(plan_path, start_balance=1000)
-    lines = (plan_path.parent / "ledger.jsonl").read_text().splitlines()
+    lines = (plan_path.parent / "ledger.jsonl").read_text(encoding="utf-8").splitlines()
     assert [json.loads(l)["kind"] for l in lines].count("init") == 1
 
 
@@ -88,7 +88,7 @@ def test_hf_zero_cap_stops(plan_path):
 def test_hf_raise_keeps_root_at_zero(plan_path):
     ledger.set_budget(plan_path, "hyperframes", 30)
     limit = plan_path.parent / ".hyperframes" / "credit-limit.json"
-    assert json.loads(limit.read_text()) == {"credits": 0}  # the cap goes only to the music folder (hf-limit --music)
+    assert json.loads(limit.read_text(encoding="utf-8")) == {"credits": 0}  # the cap goes only to the music folder (hf-limit --music)
 
 
 def test_no_spend_env_stops(plan_path, monkeypatch):
@@ -112,7 +112,7 @@ def test_charged_failure_counts(plan_path):
 
 def test_parse_gflow_fixtures():
     g = FIX / "gflow"
-    load = lambda n: json.loads((g / n).read_text())  # noqa: E731
+    load = lambda n: json.loads((g / n).read_text(encoding="utf-8"))  # noqa: E731
     assert ledger.parse_gflow_result(load("image_t2i.json")) == (0.0, True, "no")
     assert ledger.parse_gflow_result(load("video_success.json")) == (10.0, True, "yes")
     assert ledger.parse_gflow_result(load("error_profile_locked.json")) == (None, False, "no")
@@ -128,7 +128,7 @@ def test_reconcile_records_gap_once(plan_path):
 
 
 def run(*args):
-    return subprocess.run([sys.executable, str(SCRIPT), *map(str, args)], capture_output=True, text=True)
+    return subprocess.run([sys.executable, str(SCRIPT), *map(str, args)], capture_output=True, text=True, encoding="utf-8")
 
 
 def test_cli_gate_exit_codes_and_record_json(plan_path):
@@ -157,7 +157,7 @@ def test_hf_limit_written_into_composition_dir(plan_path, tmp_path):
     comp.mkdir(parents=True)
     r = run("hf-limit", plan_path, "--dir", comp)
     assert r.returncode == 0, r.stderr
-    assert json.loads((comp / ".hyperframes" / "credit-limit.json").read_text()) == {"credits": 0}
+    assert json.loads((comp / ".hyperframes" / "credit-limit.json").read_text(encoding="utf-8")) == {"credits": 0}
 
 
 def test_gate_message_singular_shot(plan_path):
@@ -295,8 +295,8 @@ def test_i6_hf_limit_is_zero_except_music_folder(tmp_path):
     ov.mkdir(parents=True); mus.mkdir(parents=True)
     assert run("hf-limit", p, "--dir", ov).returncode == 0
     assert run("hf-limit", p, "--dir", mus, "--music").returncode == 0
-    assert json.loads((ov / ".hyperframes" / "credit-limit.json").read_text()) == {"credits": 0}
-    assert json.loads((mus / ".hyperframes" / "credit-limit.json").read_text()) == {"credits": 30}
+    assert json.loads((ov / ".hyperframes" / "credit-limit.json").read_text(encoding="utf-8")) == {"credits": 0}
+    assert json.loads((mus / ".hyperframes" / "credit-limit.json").read_text(encoding="utf-8")) == {"credits": 30}
 
 
 def test_i10_ack_invalid_after_budget_edited_in_plan(tmp_path):
