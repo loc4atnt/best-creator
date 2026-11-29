@@ -56,3 +56,12 @@ The 5-credit quote for `omni-1.2-flash --duration 5` was at Flow's **default res
 Default model is therefore **veo-lite** (flat ~10 per 8 s clip); Omni at 720p is for shots that need a
 set length or many references. `tool_facts.json` now prices Omni per second by resolution.
 The gflow session also changed Google account during the eval round (balance 1050 instead of 50).
+
+## Directions and 1080p (2026-11-29)
+- Spend-free quotes (lane B): `veo-quality` 100 credits per 8 s clip for t2v and for i2v from a still
+  (`quote_veo_quality.json`); `veo-fast` 20. i2v from an in-project media UUID exits 36 on this host
+  (local files only), not charged.
+- Every Flow clip measured is 1280×720, `veo-quality` included.
+- Live: `omni-1.2-flash` i2v, 5 s, 720p → 15 credits, 1280×720. `gflow video upscale <media_id> --scale 1080p`
+  → `<out>/videos/<date>/<media_id>_1080p.mp4`, 1920×1080, audio kept, 4.96 s. Balance 280 → 265: the
+  1080p upscale cost 0. Detail visibly sharper than the 720p original.

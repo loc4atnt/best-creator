@@ -38,3 +38,18 @@ def test_forbidden_assembly_paths_only_mentioned_as_never():
             for bad in ("scene create", "video assemble", "video captions"):
                 if bad in line:
                     assert re.search(r"[Nn]ever|not |no `|no scene|isn't|cannot", line), (f.name, line)
+
+
+def test_skill_asks_the_direction_and_never_spends_hyperframes_credits():
+    text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    assert "project.mode" in text and "Balanced" in text and "Quality" in text
+    for f in [SKILL / "SKILL.md", *(SKILL / "references").glob("*.md")]:
+        body = f.read_text(encoding="utf-8")
+        assert "--music" not in body, f.name  # no paid-music HyperFrames folder any more
+        assert "--budget hyperframes" not in body, f.name
+
+
+def test_quality_rank_names_known_priced_models():
+    rank = FACTS["modes"]["quality"]["video_rank"]
+    assert rank and all(m in FACTS["models"] and m in FACTS["video_credits"] for m in rank)
+    assert FACTS["modes"]["balanced"]["video_model"] == FACTS["default_video_model"]

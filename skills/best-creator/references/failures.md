@@ -5,7 +5,7 @@
 | Situation | What to say / offer |
 |---|---|
 | `ledger.py gate` exit 10 (≥ 80 % spent, or next batch would cross the budget) | Show its message: raise the budget, simplify shots, or switch shots to animation. Act on the answer (`raise`, `ack`, or edit the plan). |
-| `ledger.py gate` exit 20 | No-spend mode, or generated music without a cap. Use a free route. |
+| `ledger.py gate` exit 20 | No-spend mode, no ledger yet, or a bad cost. Use a free route, or fix the call. |
 | A shot failed its quality check on both paid attempts | Reword the prompt, make the shot in HyperFrames or from a user file, or approve one more paid attempt (`ledger.py allow video-plan.json --shot <id>`). |
 | A step only the user can do | Print it as `! <command>` and wait. |
 | gflow's daily image quota is used up | Say so. Stills resume tomorrow from the plan's statuses; nothing is lost. |

@@ -232,3 +232,52 @@ def test_i8_missing_narration_and_music_files_are_errors(tmp_path):
     assert e.value.issues[0].code == "MUSIC_FILE_MISSING"
     (tmp_path / "assets").mkdir(); (tmp_path / "assets" / "music.wav").write_bytes(b"x")
     asm.check_audio_inputs(p, tmp_path)
+
+
+# ---- quality mode: generated footage must really be 1080p (Flow upscale), never 720p --------
+
+def quality_plan():
+    p = base_plan()
+    p["project"]["mode"] = "quality"
+    for sid in ("s01", "s03"):
+        vplan.get_shot(p, sid)["outputs"]["footage_probe"] = {"duration_s": 8.0, "fps": 24.0, "width": 1920, "height": 1080}
+    return p
+
+
+def test_quality_accepts_1080p_footage():
+    assert asm.quality_issues(quality_plan()) == []
+
+
+def test_quality_refuses_720p_footage_even_if_scaled_later():
+    p = quality_plan()
+    vplan.get_shot(p, "s03")["outputs"]["footage_probe"] = {"duration_s": 8.0, "fps": 24.0, "width": 1280, "height": 720}
+    issues = asm.quality_issues(p)
+    assert [i.code for i in issues] == ["QUALITY_BELOW_1080"] and "s03" in issues[0].path
+
+
+def test_quality_refuses_unmeasured_footage():
+    p = quality_plan()
+    del vplan.get_shot(p, "s01")["outputs"]["footage_probe"]
+    assert [i.code for i in asm.quality_issues(p)] == ["QUALITY_BELOW_1080"]
+
+
+def test_quality_vertical_1080_is_fine():
+    p = quality_plan()
+    for sid in ("s01", "s03"):
+        vplan.get_shot(p, sid)["outputs"]["footage_probe"].update(width=1080, height=1920)
+    assert asm.quality_issues(p) == []
+
+
+def test_balanced_does_not_require_1080():
+    p = quality_plan()
+    p["project"]["mode"] = "balanced"
+    vplan.get_shot(p, "s03")["outputs"]["footage_probe"] = {"duration_s": 8.0, "fps": 24.0, "width": 1280, "height": 720}
+    assert asm.quality_issues(p) == []
+
+
+def test_quality_build_refuses_720p(tmp_path):
+    p = quality_plan()
+    vplan.get_shot(p, "s03")["outputs"]["footage_probe"]["height"] = 720
+    path = tmp_path / "video-plan.json"
+    vplan.save_plan(p, path)
+    assert asm.main(["build", str(path)]) == 1

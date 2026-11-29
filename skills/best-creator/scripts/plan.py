@@ -2,6 +2,7 @@
 """Validate a video plan against the routing rules, estimate Flow credits, and say what to do next.
 
   plan.py validate PLAN [--json]     exit 0 = no errors, 1 = errors
+        project.mode "quality" also warns when a shot could use a better Flow model
   plan.py estimate PLAN [--json]
   plan.py next PLAN [--json]
   plan.py status PLAN SHOT STATUS
@@ -14,6 +15,7 @@ import argparse
 import json
 import sys
 from dataclasses import asdict, dataclass, field
+from datetime import date
 from pathlib import Path
 
 import vplan
@@ -75,11 +77,40 @@ def _layer_cost(layer: dict, duration_s: float, facts: dict) -> float:
     return clip_cost(layer["model"], duration_s, facts, layer.get("resolution"))
 
 
-def validate(plan: dict, facts: dict) -> list[Issue]:
+def _refs_needed(layer: dict) -> int:
+    return len(layer.get("refs") or []) + (1 if layer.get("character") else 0)
+
+
+def _retired(model: str, facts: dict, today: str) -> bool:
+    r = facts.get("models", {}).get(model, {}).get("retires_on")
+    return bool(r) and today >= r
+
+
+def best_model(shot: dict, lane: str, facts: dict, today: str | None = None) -> str | None:
+    """Quality mode: the highest-ranked Flow model that can make this shot and is not retired."""
+    today = today or date.today().isoformat()
+    layer = _gflow_footage(shot)
+    if layer is None:
+        return None
+    for model in facts.get("modes", {}).get("quality", {}).get("video_rank", []):
+        m = facts.get("models", {}).get(model, {})
+        if _retired(model, facts, today):
+            continue
+        if _refs_needed(layer) > m.get("max_refs", 0):
+            continue
+        if not _allowed_duration(model, shot["duration_s"], lane, facts):
+            continue
+        return model
+    return None
+
+
+def validate(plan: dict, facts: dict, today: str | None = None) -> list[Issue]:
+    today = today or date.today().isoformat()
     issues = vplan.validate_structure(plan)
     if any(i.level == "error" for i in issues):
         return issues  # routing rules assume a well-formed plan
     lane = plan["gflow"]["lane"]
+    mode = plan["project"].get("mode")
     chars = {c["name"]: c for c in plan.get("characters", [])}
     total_len = 0.0
     shots = list(iter_shots(plan))
@@ -113,8 +144,20 @@ def validate(plan: dict, facts: dict) -> list[Issue]:
                     add("error", f"{sp}.duration_s", "MODEL_DURATION", f"{layer['model']} cannot make a {dur:g} s clip" + (" on this account (lane B: Veo uses Flow's default length only)" if lane == "B" else ""))
                 if layer["model"] not in facts.get("video_credits", {}):
                     add("warning", f"{lp}.model", "UNPRICED_MODEL", f"no measured price for {layer['model']}; the estimate uses a {clip_cost(layer['model'], dur, facts):g}-credit fallback — get a live quote with --max-credits 0")
-                if facts.get("models", {}).get(layer["model"], {}).get("retires_on"):
-                    add("warning", f"{lp}.model", "MODEL_RETIRING", f"{layer['model']} retires on {facts['models'][layer['model']]['retires_on']}; prefer veo-lite or omni-1.2-flash")
+                model_facts = facts.get("models", {}).get(layer["model"], {})
+                if _retired(layer["model"], facts, today):
+                    add("error", f"{lp}.model", "MODEL_RETIRED", f"{layer['model']} was retired on {model_facts['retires_on']}; choose another model")
+                elif model_facts.get("retires_on"):
+                    add("warning", f"{lp}.model", "MODEL_RETIRING", f"{layer['model']} retires on {model_facts['retires_on']}: generate this shot before then" + ("" if mode == "quality" else "; prefer veo-lite or omni-1.2-flash"))
+                if layer["model"] in facts.get("models", {}) and _refs_needed(layer) > model_facts.get("max_refs", 0):
+                    add("error", lp, "REFS_OVER_CAP", f"{layer['model']} takes {model_facts.get('max_refs', 0)} reference image(s); this layer needs {_refs_needed(layer)} (a character counts as one)")
+                if mode == "quality":
+                    best = best_model(shot, lane, facts, today)
+                    rank = facts.get("modes", {}).get("quality", {}).get("video_rank", [])
+                    if best and layer["model"] != best and (layer["model"] not in rank or rank.index(layer["model"]) > rank.index(best)):
+                        add("warning", f"{lp}.model", "NOT_BEST_MODEL", f"quality mode: {best} can make this shot and is better than {layer['model']}")
+                    if model_facts.get("resolutions") and layer.get("resolution") != facts["modes"]["quality"].get("resolution", "720p"):
+                        add("warning", f"{lp}.resolution", "QUALITY_RESOLUTION", f"quality mode: set resolution {facts['modes']['quality'].get('resolution', '720p')} (Flow's own default is 360p)")
                 res = layer.get("resolution")
                 if res and not facts.get("models", {}).get(layer["model"], {}).get("resolutions"):
                     add("error", f"{lp}.resolution", "RESOLUTION_UNSUPPORTED", f"{layer['model']} has no resolution choice; remove `resolution`")
@@ -146,12 +189,12 @@ def validate(plan: dict, facts: dict) -> list[Issue]:
     if len(kinds) > 1:
         add("error", "chapters", "MIXED_TRANSITIONS", f"every shot must use the same transition (the renderer takes one for the whole edit); found {sorted(kinds)}")
 
-    music = plan["audio"]["music"]
-    hf_cap = plan["budget"]["hyperframes_credits"]
-    if music["source"] == "generated" and hf_cap <= 0:
-        add("error", "budget.hyperframes_credits", "GENERATED_MUSIC_NO_CAP", "generated music needs its own HyperFrames credit cap, approved by the user")
-    if hf_cap > 0 and music["source"] != "generated":
-        add("warning", "budget.hyperframes_credits", "HF_CAP_UNUSED", "a HyperFrames credit cap is set but music is not generated; set it to 0")
+    if mode == "quality":
+        w, h = (int(x) for x in plan["project"]["resolution"].lower().split("x"))
+        if min(w, h) < 1080:
+            add("error", "project.resolution", "QUALITY_BELOW_1080", "quality mode delivers at least 1080p: use 1920x1080 (16:9) or 1080x1920 (9:16)")
+    if mode is None and any(_gflow_footage(s) for _, s in shots):
+        add("warning", "project.mode", "MODE_UNSET", "new plan: ask the user which direction they want — balanced (cheapest good footage) or quality (best Flow model) — and set project.mode; a plan approved before it existed is balanced: set it without asking")
 
     target = plan["project"]["target_length_s"]
     if shots and target > 0 and abs(total_len - target) > 0.1 * target:

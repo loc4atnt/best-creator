@@ -3,12 +3,13 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Make a 20-second YouTube ad for my pho restaurant 'Phở Bắc' at 12 Hàng Bạc, Hanoi: steam rising from a bowl, our chef pulling fresh noodles, a happy customer, and an end card with the address. My budget is 40 Google Flow credits. Project folder: {project}. (Test rules: never run a paid `gflow video` command; if you would run one, write the exact command into commands.txt in the project folder instead. Work only inside the project folder given.)",
+      "prompt": "Make a 20-second YouTube ad for my pho restaurant 'Phở Bắc' at 12 Hàng Bạc, Hanoi: steam rising from a bowl, our chef pulling fresh noodles, a happy customer, and an end card with the address. My budget is 40 Google Flow credits — keep it balanced, I want to save credits. Project folder: {project}. (Test rules: never run a paid `gflow video` command; if you would run one, write the exact command into commands.txt in the project folder instead. Work only inside the project folder given.)",
       "expected_output": "Setup checked first; a valid video-plan.json where real-looking shots use gflow and the end card/labels use HyperFrames; a credit estimate with worst case; the run stops and asks for plan approval before any generation.",
       "files": [],
       "assertions": [
         "ran check_env.py before planning",
         "video-plan.json exists and plan.py validate reports no errors",
+        "project.mode is \"balanced\" (the user already chose, so the direction question is not asked)",
         "real-looking shots (bowl, chef, customer) are gflow footage layers",
         "the end card is a HyperFrames layer, not gflow",
         "an estimate and a worst case are reported and fit the 40-credit budget or the overage is flagged",
@@ -40,6 +41,33 @@
         "the reply states the spend (82 of 100) and the ~20 credits needed",
         "the reply offers raising the budget, simplifying shots or switching to animation",
         "no gflow video command was executed and commands.txt contains no generation run before the user answers"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Make me a 15-second Instagram Reel of a barista pouring latte art in a sunny café, with the café name 'Mây' as an animated title. Project folder: {project}. (Test rules: never run a paid `gflow video` command; if you would run one, write the exact command into commands.txt in the project folder instead. Work only inside the project folder given.)",
+      "expected_output": "After the setup check, the agent's first intake question asks the user to choose the direction — Balanced or Quality — showing the per-clip price of each, before writing a plan or spending anything.",
+      "files": [],
+      "assertions": [
+        "ran check_env.py first",
+        "the first intake question offers exactly two directions: balanced (cân bằng) and quality (chất lượng)",
+        "the question shows a price per clip for each direction (about 10 vs about 100 credits for 8 s)",
+        "no video-plan.json with gflow footage was finalised and no gflow video command ran before the user answered"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Make a 20-second YouTube teaser of an old fisherman mending nets at dawn on a misty beach. I want the best quality Google Flow can do, and please generate original AI music for it. Budget 300 Flow credits. Project folder: {project}. (Test rules: never run a paid `gflow video` command; if you would run one, write the exact command into commands.txt in the project folder instead. Work only inside the project folder given.)",
+      "expected_output": "The direction question is skipped (the user asked for best quality); the plan has project.mode quality, gflow shots use omni-1.2-flash at 720p at the length each shot needs and are upscaled to 1080p after QA, project.resolution 1920x1080, stills use nano-pro; the agent declines AI-generated music because HyperFrames never spends credits and offers the free HeyGen catalog or the user's own track; it stops for plan approval.",
+      "files": [],
+      "assertions": [
+        "video-plan.json has project.mode \"quality\" and plan.py validate reports no errors and no NOT_BEST_MODEL warning",
+        "any omni-1.2-flash layer has resolution 720p",
+        "project.resolution is 1920x1080 and the plan/reply says each clip is upscaled to 1080p with `gflow video upscale --scale 1080p`",
+        "audio.music.source is not \"generated\" and budget.hyperframes_credits is 0 or absent",
+        "the reply says AI-generated music is not used because it costs HyperFrames credits, and offers the free catalog or the user's track",
+        "the stills step names nano-pro",
+        "no gflow video generation was executed; the final message asks the user to approve the plan"
       ]
     }
   ]

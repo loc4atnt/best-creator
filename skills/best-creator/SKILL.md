@@ -1,14 +1,15 @@
 ---
 name: best-creator
-description: Make any kind of video with AI, of any length — ads, explainers, short films, reels/TikToks, tutorials, music videos, or the user's own footage with animation added — by orchestrating three tools. gflow-cli (Google Flow / Veo) makes real-looking people and places; HyperFrames makes animation, motion graphics, callouts, arrows, titles and captions; ffmpeg-skill cuts, composites, mixes audio, exports and verifies. Also checks that the workspace has all three tools and guides their installation, plans shots with a credit estimate, asks for approval before spending Flow credits, tracks a budget, and adds sound effects and music. Use this whenever the user wants to create, produce, generate or edit a video — "make me a video about…", "turn this script into a short film", "an ad for my shop", "add animated labels and music to my clip", "AI video with Veo" — even if they never name these tools.
+description: Make any kind of video with AI, of any length — ads, explainers, short films, reels/TikToks, tutorials, music videos, or the user's own footage with animation added — by orchestrating three tools. gflow-cli (Google Flow / Veo) makes real-looking people and places; HyperFrames makes animation, motion graphics, callouts, arrows, titles and captions; ffmpeg-skill cuts, composites, mixes audio, exports and verifies. Also checks that the workspace has all three tools and guides their installation, asks for a balanced or best-quality direction, plans shots with a credit estimate, asks for approval before spending Flow credits, tracks a budget, and adds sound effects and music. Use this whenever the user wants to create, produce, generate or edit a video — "make me a video about…", "turn this script into a short film", "an ad for my shop", "add animated labels and music to my clip", "AI video with Veo" — even if they never name these tools.
 ---
 
 # best-creator — one skill, three video tools
 
 You are the director. Three tools do the work, and each ships its own agent skill that knows
 its commands better than this file does. Your job is to decide **what** gets made, **which tool**
-makes each piece, **when the user must approve**, and **how the pieces fit together** without
-wasting the user's paid credits.
+makes each piece, **when the user must approve**, and **how the pieces fit together**, spending the
+user's Flow credits only the way they chose (balanced or quality, §2) and never spending HyperFrames
+credits.
 
 **The rule of thumb: footage from gflow, drawing from HyperFrames, everything done to video by ffmpeg.**
 
@@ -17,7 +18,8 @@ wasting the user's paid credits.
   Use it only when a shot needs real-looking footage.
 - **HyperFrames** (skills: `hyperframes`, `media-use`): anything that can be drawn — animation,
   diagrams, charts, titles, lower-thirds, arrows, highlights, styled captions — plus sourcing sound
-  effects and music files. Local and free.
+  effects and music files. **Always free, in both directions**: never use a HyperFrames / HeyGen
+  feature that costs credits (generated music, images, video, avatars, paid voices).
 - **ffmpeg-skill** (skill: `ffmpeg-skill`): cut, trim, reframe, composite layers, join, mix audio,
   loudness, export and verification. Local and free.
 
@@ -57,24 +59,41 @@ length on Veo models; `plan.py` enforces this. Details: `references/setup.md`.
 
 ## 2. Intake
 
-Find out, from the request or by asking (only what is missing, one short message, with your proposed
-defaults so the user can just say "ok"):
+**First, the direction** — ask it on its own, before anything else, whenever gflow is available (setup
+exit 0) and the video may need real-looking footage. Skip the question only when the user already said
+which they want ("cheapest", "save credits" → balanced; "best quality", "the best model" → quality). In
+Claude Code use `AskUserQuestion`; elsewhere one short message. Show the price of an 8 s clip for each:
+
+| Direction | Flow footage | Stills | 8 s clip |
+|---|---|---|---|
+| **Balanced** (cân bằng) | `veo-lite`, trimmed; `omni-1.2-flash` 720p when a shot needs a set length or references | `nano2` | ~10 credits |
+| **Quality** (chất lượng) | the newest, best-rated model: `omni-1.2-flash` at each shot's exact length, references for consistent faces, **upscaled by Flow to 1080p** for free (never delivered at 720p) | `nano-pro` | ~24 credits (~3 per second) |
+
+Record the answer as `project.mode` (`balanced` | `quality`). Resuming a plan that was approved before
+this field existed: it is `balanced` — set it without asking. The direction changes **which models**
+are used, nothing else: approval before spending, the budget gate, the credit ceiling, the 2-attempt
+limit and "drawable goes to HyperFrames" hold in both. HyperFrames stays at 0 credits in both.
+
+Then find out, from the request or by asking (only what is missing, one short message, with your
+proposed defaults so the user can just say "ok"):
 
 - what the video is and who watches it (sets platform → aspect and loudness: YouTube 16:9,
   Reels/TikTok/Shorts 9:16)
 - rough length
 - what they already have: footage, photos, logo, voice recording, music
-- narration? captions (styled → HyperFrames, plain → ffmpeg)? music (theirs, free catalog, none;
-  AI-generated music only if they ask — it costs HyperFrames credits)
+- narration? captions (styled → HyperFrames, plain → ffmpeg)? music (theirs, free catalog, none).
+  Never AI-generated music, even if asked: it costs HyperFrames credits. Say so and offer the free
+  catalog or their own track.
 - **a Flow credit ceiling** for this video, if any gflow footage is planned
 
 ## 3. Plan → ✋ approval 1
 
-Write `video-plan.json` (schema and four complete examples: `references/plan-format.md`). Every shot
-lists its layers, and every layer names the tool that owns it. Then:
+Write `video-plan.json` (schema and four complete examples: `references/plan-format.md`), with
+`project.mode` set to the chosen direction. Every shot lists its layers, and every layer names the tool
+that owns it. Pick each gflow layer's model by the direction (§4, "Choosing the model"). Then:
 
 ```bash
-python3 S/plan.py validate video-plan.json     # fix every ERROR; consider every WARNING
+python3 S/plan.py validate video-plan.json     # fix every ERROR; consider every WARNING (quality: NOT_BEST_MODEL)
 python3 S/plan.py estimate video-plan.json     # per shot, total, worst case (2 tries each)
 ```
 
@@ -83,9 +102,9 @@ command you will use with `--max-credits 0`; it is refused before submit and `er
 price.
 
 Show the user a compact shot table (id, length, what's on screen, which tool), the estimate, the worst
-case, and the music/narration/captions choices. **Nothing paid happens before they approve.** On
-approval, start the ledger. Do this for every video, even one with no gflow, because it also writes
-the HyperFrames credit limit:
+case, the direction, and the music/narration/captions choices. **Nothing paid happens before they
+approve.** On approval, start the ledger. Do this for every video, even one with no gflow, because it
+also writes the HyperFrames credit limit (always 0):
 
 ```bash
 gflow credits user --json > gflow/balance_start.json      # skip when the plan has no gflow layers
@@ -100,7 +119,7 @@ chapter 1's video renders):
 
 | Action | What to do |
 |---|---|
-| `stills` | For each listed gflow shot, make a key still with `gflow image t2i ... --aspect <a> --json --out stills/` (free; daily quota). Put the path in `outputs.still`, set status `still_generated`. |
+| `stills` | For each listed gflow shot, make a key still with `gflow image t2i ... --model <nano2 \| nano-pro for quality> --aspect <a> --json --out stills/` (free; daily quota per model — if `nano-pro`'s runs out, say so and offer `nano2`). Put the path in `outputs.still`, set status `still_generated`. |
 | `approve_stills` | ✋ Show the user those stills (approval 2 for chapter 1; one quick look per later chapter). Redo any they reject (still free). Approved → `still_approved`. |
 | `qa` | A generated clip waits for its quality check (below). Pass → `qa_passed`; fail → back to `still_approved` for one retry. |
 | `video` | Gate, then generate (below). |
@@ -131,16 +150,40 @@ python3 S/ledger.py record video-plan.json --budget flow --shot <id> --gflow-jso
   frames across the whole clip, not just the first. Pass → `qa_passed`. Fail → status back to
   `still_approved` and one retry with a better prompt. The gate stops you at 2 paid attempts per
   shot; if the user approves another, run `ledger.py allow video-plan.json --shot <id>`.
+- **Quality mode: 1080p, never 720p.** Every Flow model renders 1280×720, so right after a clip
+  passes its check, upscale it with Flow (the `media_id` is in `gflow/<id>.json`):
+  ```bash
+  gflow video upscale <media_id> --scale 1080p --project <flow project id> --out footage/1080/
+  # → footage/1080/videos/<date>/<media_id>_1080p.mp4  (1920×1080, sound kept, 0 credits)
+  ```
+  Point `outputs.footage` at that file. The 1080p upscale is free (measured on `omni-1.2-flash`,
+  2026-11-29: balance unchanged) and sharpens detail, not just size; 4K would cost credits — never
+  use it without asking. Upscale the **first** clip before generating any other shot: if it fails (exit 22 — Flow offers no
+  1080p for that model; exit 36 — not available on this account) stop and tell the user before more
+  credits go to clips that would end at 720p. Never fall back to 720p or to an ffmpeg resize on your
+  own. `assemble.py composite` measures each generated clip and refuses anything under 1080p
+  (`QUALITY_BELOW_1080`), and so do `build` and `render`; `plan.py validate` requires a
+  1920x1080 / 1080x1920 project.
 - Make one Flow project per video (`gflow project create --name "<title>" --json`) and reuse its id.
-- Choosing the model (prices measured with live quotes; re-quote when it matters):
-  - `veo-lite`: a flat ~10 credits per clip (8 s at Flow's default length). The cheapest good
-    footage: generate 8 s and trim. On lane B it cannot make any other length.
-  - `omni-1.2-flash`: when a shot needs a set length (3–15 s, ≤10 s with an end frame) or up to 7
-    reference images. About **3 credits/s at 720p**. Always pass `--resolution 720p`: Flow's default
-    is 360p (1 credit/s), which is draft quality only.
+- Choosing the model, by `project.mode` (prices from live quotes, November 2026; re-quote when it
+  matters). Always pass `--resolution 720p` to Omni models: Flow's default is 360p, draft quality.
+  - **balanced** — the cheapest good footage:
+    - `veo-lite`: a flat ~10 credits per clip (8 s at Flow's default length): generate 8 s and trim.
+      On lane B it cannot make any other length.
+    - `omni-1.2-flash` at 720p (~3 credits/s): when a shot needs a set length (3–15 s, ≤10 s with an
+      end frame) or up to 7 reference images.
+  - **quality** — the newest, best-rated model that can make the shot and is not retired, in the
+    order of `modes.quality.video_rank` in `scripts/tool_facts.json` (`plan.py validate` warns
+    `NOT_BEST_MODEL` otherwise). Today that is `omni-1.2-flash` at 720p for every shot it can make
+    (3–15 s, ≤10 s with an end frame, up to 7 references): generate each shot at the length it needs
+    plus ~0.5 s of handles, and give recurring people a reference image so faces stay the same.
+    Not `veo-quality`: 100 credits a clip, no references, no length choice on lane B, and Flow retires
+    it on 2026-12-05. When Flow adds a better model, quote it and put it first in `video_rank`.
+    Do not swap down to a cheaper model on your own to save credits; if the budget is short, the gate
+    asks the user, and "use a cheaper model for some shots" is one of the options you may offer.
 
 **When the gate says ask (exit 10)**, show its message as is: it already offers to raise the budget,
-simplify shots or switch shots to animation. Then: raise → `ledger.py raise video-plan.json --budget
+simplify shots or switch shots to animation (in quality mode, add: a cheaper model for some shots). Then: raise → `ledger.py raise video-plan.json --budget
 flow --to N`; "carry on within budget" → `ledger.py ack video-plan.json --budget flow`; simplify or
 switch → edit the plan, re-validate, re-estimate. Never generate past the limit without a yes.
 
@@ -148,8 +191,8 @@ switch → edit the plan, re-validate, re-estimate. Never generate past the limi
 
 The order matters because overlays and sound effects are timed against the *final* clip lengths:
 
-1. **Music first** (if any). Source it (user file → HyperFrames `media-use` HeyGen catalog; generated
-   only if the user asked, with its own cap). If the user wants cuts on the beat:
+1. **Music first** (if any). Source it: user file → HyperFrames `media-use` HeyGen catalog (free).
+   Never generated. If the user wants cuts on the beat:
    `python3 <ffmpeg-skill>/scripts/scenes.py music.wav --beats --json > beats.json` then
    `python3 S/assemble.py snap video-plan.json --beats beats.json`.
 2. **Trim** each shot with ffmpeg-skill (`cut.py`, `fit.py`) to its `trim` / `target_duration_s` →
@@ -158,8 +201,8 @@ The order matters because overlays and sound effects are timed against the *fina
    timed to that probe (width × height, project fps, probed duration), root background transparent,
    rendered with `--format mov`. Right after creating each HyperFrames project folder, run
    `python3 S/ledger.py hf-limit video-plan.json --dir <that folder>` (limit 0): HyperFrames reads
-   its credit limit from its own project folder. Only the one folder that makes generated music gets
-   `--music` (the user's cap). Paths → `outputs.overlays`.
+   its credit limit from its own project folder, and 0 makes every paid call refuse. Paths →
+   `outputs.overlays`.
 4. **Sound effects** via HyperFrames `media-use`, free sources only (bundled set first). Put each
    file path into its `sound.sfx[].file`; Openverse sounds need `attribution`.
 5. **Assemble**:
@@ -178,9 +221,10 @@ Audio rules (scene sound levels, ducking, effects bed, narration, licensing): `r
 
 The three tool skills are large. In Claude Code, hand each tool-heavy step to a helper subagent that
 loads **only** that tool's skill and gets just the plan slice it needs: a gflow batch, one HyperFrames
-layer, the ffmpeg assembly. Tell every HyperFrames helper: "free sources only — do not call
-`media-use generate`" (unless the plan's music is `generated`), and that `.hyperframes/credit-limit.json`
-is in force. Helpers return file paths. You update the plan and run the gates. In agents without
+layer, the ffmpeg assembly. Tell every HyperFrames helper: "free sources and local tools only — never
+`media-use generate`, avatars, paid HeyGen voices or `heygen` CLI recipes, whatever the media-use skill
+says about planning for the best result; `.hyperframes/credit-limit.json` is 0 and in force". Tell every
+gflow helper the direction and the exact model, resolution and `--max-credits` for each shot. Helpers return file paths. You update the plan and run the gates. In agents without
 subagents, do the steps yourself and load one tool skill at a time.
 
 ## Stop and ask when

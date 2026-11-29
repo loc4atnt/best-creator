@@ -2,7 +2,7 @@
 """Credit ledger: record every paid call, and gate the next batch against the approved budget.
 
   ledger.py init PLAN (--balance N | --credits-json FILE) [--account EMAIL]
-  ledger.py record PLAN --budget flow|hyperframes --shot S (--gflow-json FILE | --credits N (--ok|--failed))
+  ledger.py record PLAN [--budget flow] --shot S (--gflow-json FILE | --credits N (--ok|--failed))
         exit 0 = recorded (or nothing to record), 10 = gflow can't say if it charged: reconcile
   ledger.py gate PLAN --budget B --next-cost N [--shots s1,s2] [--remaining N] [--json]
         exit 0 = continue, 10 = ask the user, 20 = stop
@@ -13,11 +13,11 @@
   ledger.py resume PLAN (--balance N | --credits-json FILE)   after an interruption: record
         every gflow/*.json not yet in the ledger, then reconcile against the balance
   ledger.py summary PLAN [--json]
-  ledger.py hf-limit PLAN --dir DIR [--music]   HyperFrames credit limit for one HyperFrames
-        project folder: 0, or the generated-music cap for the one folder that makes the music
+  ledger.py hf-limit PLAN --dir DIR   write HyperFrames' credit limit (always 0) into one
+        HyperFrames project folder
 
-Two budgets: "flow" (gflow video credits, always) and "hyperframes" (generated music, only when
-the user asked for it). Standard library only.
+One budget: "flow" (gflow video credits). HyperFrames never spends credits: every HyperFrames
+folder gets `.hyperframes/credit-limit.json` = {"credits": 0}. Standard library only.
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ from pathlib import Path
 import vplan
 
 MAX_PAID_ATTEMPTS = 2
-BUDGETS = ("flow", "hyperframes")
+BUDGETS = ("flow",)  # HyperFrames never spends credits
 _SPEND_KINDS = ("charge", "reconcile")
 RECONCILE_HINT = ("gflow cannot say whether this call was billed. Read the balance with "
                   "`gflow credits user --json > gflow/balance.json`, then run "
@@ -198,8 +198,14 @@ def record_unknown(plan_path, shot_id: str | None, ref: str | None = None, note:
     return row
 
 
+def _check_budget(budget: str) -> None:
+    if budget not in BUDGETS:
+        raise ValueError(f"{budget!r} is not a budget; only Flow credits are ever spent (HyperFrames stays at 0)")
+
+
 def _limit(plan: dict, budget: str) -> float:
-    return float(plan["budget"]["credits"] if budget == "flow" else plan["budget"]["hyperframes_credits"])
+    _check_budget(budget)
+    return float(plan["budget"]["credits"])
 
 
 def _warn_acknowledged(rows: list[dict], budget: str, limit: float) -> bool:
@@ -242,8 +248,6 @@ def gate(plan_path, budget: str, next_cost: float, shot_ids=(), remaining: float
         return g("stop", f"Invalid {budget} budget {limit!r} in the plan.")
     if os.environ.get("BEST_CREATOR_NO_SPEND") == "1" and next_cost > 0:
         return g("stop", "No-spend mode: paid generation is disabled.")
-    if budget == "hyperframes" and limit <= 0 and next_cost > 0:
-        return g("stop", "Generated music was not requested; use a free source.")
     for sid in shot_ids:
         try:
             attempts = int(vplan.get_shot(plan, sid).get("attempts", 0))
@@ -265,12 +269,12 @@ def gate(plan_path, budget: str, next_cost: float, shot_ids=(), remaining: float
 
 
 def set_budget(plan_path, budget: str, new_limit: float) -> None:
+    _check_budget(budget)
     if not (math.isfinite(new_limit) and new_limit >= 0):
         raise ValueError("a budget must be a number >= 0")
     plan = vplan.load_plan(plan_path)
-    key = "credits" if budget == "flow" else "hyperframes_credits"
-    old = plan["budget"][key]
-    plan["budget"][key] = new_limit
+    old = plan["budget"]["credits"]
+    plan["budget"]["credits"] = new_limit
     vplan.save_plan(plan, plan_path)
     _append(_ledger_path(plan_path), {"kind": "budget_change", "budget": budget, "source": "user",
                                        "note": f"{old:g} -> {new_limit:g}"})
@@ -369,21 +373,20 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--account")
 
     p = sub.add_parser("init"); p.add_argument("plan"); balance_opts(p)
-    p = sub.add_parser("record"); p.add_argument("plan"); p.add_argument("--budget", choices=BUDGETS, required=True)
+    p = sub.add_parser("record"); p.add_argument("plan"); p.add_argument("--budget", choices=BUDGETS, default="flow")
     p.add_argument("--shot"); p.add_argument("--gflow-json"); p.add_argument("--credits", type=float)
     p.add_argument("--ok", action="store_true"); p.add_argument("--failed", action="store_true")
-    p = sub.add_parser("gate"); p.add_argument("plan"); p.add_argument("--budget", choices=BUDGETS, required=True)
+    p = sub.add_parser("gate"); p.add_argument("plan"); p.add_argument("--budget", choices=BUDGETS, default="flow")
     p.add_argument("--next-cost", type=float, required=True); p.add_argument("--shots", default="")
     p.add_argument("--remaining", type=float); p.add_argument("--json", action="store_true")
-    p = sub.add_parser("raise"); p.add_argument("plan"); p.add_argument("--budget", choices=BUDGETS, required=True)
+    p = sub.add_parser("raise"); p.add_argument("plan"); p.add_argument("--budget", choices=BUDGETS, default="flow")
     p.add_argument("--to", type=float, required=True)
-    p = sub.add_parser("ack"); p.add_argument("plan"); p.add_argument("--budget", choices=BUDGETS, required=True)
+    p = sub.add_parser("ack"); p.add_argument("plan"); p.add_argument("--budget", choices=BUDGETS, default="flow")
     p = sub.add_parser("allow"); p.add_argument("plan"); p.add_argument("--shot", required=True)
     p = sub.add_parser("reconcile"); p.add_argument("plan"); balance_opts(p)
     p = sub.add_parser("resume"); p.add_argument("plan"); balance_opts(p)
     p = sub.add_parser("summary"); p.add_argument("plan"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("hf-limit"); p.add_argument("plan"); p.add_argument("--dir", required=True)
-    p.add_argument("--music", action="store_true")
     a = ap.parse_args(argv)
 
     try:
@@ -444,8 +447,8 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(s, indent=2) if a.json else "\n".join(f"{b}: {v['spent']:g} of {v['limit']:g}" for b, v in s.items()))
             return 0
         if a.cmd == "hf-limit":
-            plan = vplan.load_plan(a.plan)
-            print(write_hf_credit_limit(Path(a.dir), plan["budget"]["hyperframes_credits"] if a.music else 0))
+            vplan.load_plan(a.plan)  # the folder belongs to a real plan
+            print(write_hf_credit_limit(Path(a.dir), 0))
             return 0
     except (ValueError, KeyError) as e:
         print(f"ledger: {e}", file=sys.stderr)

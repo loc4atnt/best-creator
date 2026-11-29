@@ -17,12 +17,13 @@ edit: `python3 S/plan.py validate video-plan.json`.
 {
   "schema_version": 1,
   "project": {"title": "...", "aspect": "16:9|9:16|1:1|4:5", "fps": 30, "resolution": "1920x1080",
-              "platform": "youtube|shorts|reels|tiktok|x|linkedin|facebook", "target_length_s": 30},
+              "platform": "youtube|shorts|reels|tiktok|x|linkedin|facebook", "target_length_s": 30,
+              "mode": "balanced|quality"},
   "gflow": {"lane": "A|B|unavailable"},
-  "budget": {"credits": 60, "warn_at": 0.8, "hyperframes_credits": 0},
+  "budget": {"credits": 60, "warn_at": 0.8},
   "audio": {
     "narration": {"source": "user|gflow-tts|hyperframes-tts|none", "file": null, "script": null},
-    "music": {"source": "user|heygen-catalog|generated|none", "file": null, "mood": null,
+    "music": {"source": "user|heygen-catalog|none", "file": null, "mood": null,
               "beat_snap": false, "attribution": null},
     "captions": "hyperframes|ffmpeg|none"
   },
@@ -63,19 +64,28 @@ Rules worth knowing:
   label even when earlier shots change length.
 - `resolution` (Omni models only): `720p` for anything published; omitted means 720p in the estimate
   but **pass `--resolution 720p` to gflow**, because Flow's own default is 360p.
-- `budget.credits` is the Flow budget. `hyperframes_credits` stays 0 unless the user asked for
-  generated music.
+- `project.mode` is the direction the user chose at intake: `balanced` (cheapest good footage:
+  `veo-lite`, or `omni-1.2-flash` 720p for a set length or references) or `quality` (the best Flow
+  model that can make each shot: today `omni-1.2-flash` at 720p).
+  A plan approved before this field existed is `balanced`: set it without re-asking.
+  `plan.py validate` warns `MODE_UNSET` while it is missing on a plan with gflow footage, and in
+  quality mode `NOT_BEST_MODEL` / `QUALITY_RESOLUTION` when a shot could look better.
+- `budget.credits` is the Flow budget. HyperFrames never spends credits: `hyperframes_credits` may
+  be left out, and anything but 0 (or music `generated`) is an error.
 - `status`: planned → still_generated → still_approved → generated → qa_passed → composited.
   Non-gflow shots skip the still steps.
 - `outputs.*` are filled in as work happens. Paths are relative to the project folder.
+  `outputs.footage_probe` is written by `assemble.py composite` in quality mode: the measured size of
+  the generated clip itself, which must be at least 1080p (`QUALITY_BELOW_1080` otherwise).
+- Quality mode needs `project.resolution` of at least 1080 on the short side (1920x1080 / 1080x1920).
 
 ## 2. Example A — 30 s product ad (real footage + callouts), lane A, YouTube
 
 ```json
 {"schema_version": 1,
- "project": {"title": "Pho Bac — 30s", "aspect": "16:9", "fps": 30, "resolution": "1920x1080", "platform": "youtube", "target_length_s": 30},
+ "project": {"title": "Pho Bac — 30s", "aspect": "16:9", "fps": 30, "resolution": "1920x1080", "platform": "youtube", "target_length_s": 30, "mode": "balanced"},
  "gflow": {"lane": "A"},
- "budget": {"credits": 60, "warn_at": 0.8, "hyperframes_credits": 0},
+ "budget": {"credits": 60, "warn_at": 0.8},
  "audio": {"narration": {"source": "user", "file": "assets/vo.wav", "script": null},
            "music": {"source": "heygen-catalog", "file": null, "mood": "warm acoustic", "beat_snap": true, "attribution": null},
            "captions": "hyperframes"},
@@ -104,7 +114,7 @@ Rules worth knowing:
 {"schema_version": 1,
  "project": {"title": "How solar panels work", "aspect": "16:9", "fps": 30, "resolution": "1920x1080", "platform": "youtube", "target_length_s": 120},
  "gflow": {"lane": "unavailable"},
- "budget": {"credits": 0, "warn_at": 0.8, "hyperframes_credits": 0},
+ "budget": {"credits": 0, "warn_at": 0.8},
  "audio": {"narration": {"source": "hyperframes-tts", "file": null, "script": "Sunlight is made of photons…"},
            "music": {"source": "none", "file": null, "mood": null, "beat_snap": false, "attribution": null},
            "captions": "hyperframes"},
@@ -129,7 +139,7 @@ Rules worth knowing:
 {"schema_version": 1,
  "project": {"title": "Bike repair tip", "aspect": "9:16", "fps": 30, "resolution": "1080x1920", "platform": "reels", "target_length_s": 20},
  "gflow": {"lane": "unavailable"},
- "budget": {"credits": 0, "warn_at": 0.8, "hyperframes_credits": 0},
+ "budget": {"credits": 0, "warn_at": 0.8},
  "audio": {"narration": {"source": "none", "file": null, "script": null},
            "music": {"source": "user", "file": "assets/beat.mp3", "mood": null, "beat_snap": false, "attribution": null},
            "captions": "ffmpeg"},
@@ -149,14 +159,14 @@ from the script); the render burns it in.
 ## 5. Example D — 3-chapter short film on a lane-B account
 
 Lane B has no Flow Characters, so the recurring person is a **reference image** used with `--ref`
-(one face per generation). Veo would be fixed at 8 s here, so the film uses `omni-1.2-flash` with
-chosen lengths. Chapters let stills be approved one chapter at a time.
+(one face per generation). The user chose the **quality** direction, so every shot uses
+`omni-1.2-flash` at 720p, generated at the length it needs. Chapters let stills (`nano-pro`) be approved one chapter at a time.
 
 ```json
 {"schema_version": 1,
- "project": {"title": "The Last Ferry", "aspect": "16:9", "fps": 24, "resolution": "1920x1080", "platform": "youtube", "target_length_s": 150},
+ "project": {"title": "The Last Ferry", "aspect": "16:9", "fps": 24, "resolution": "1920x1080", "platform": "youtube", "target_length_s": 150, "mode": "quality"},
  "gflow": {"lane": "B"},
- "budget": {"credits": 180, "warn_at": 0.8, "hyperframes_credits": 0},
+ "budget": {"credits": 180, "warn_at": 0.8},
  "audio": {"narration": {"source": "none", "file": null, "script": null},
            "music": {"source": "user", "file": "assets/score.wav", "mood": "melancholy", "beat_snap": false, "attribution": null},
            "captions": "none"},
@@ -164,12 +174,12 @@ chosen lengths. Chapters let stills be approved one chapter at a time.
  "chapters": [
    {"id": "ch1-departure", "shots": [
      {"id": "s01", "duration_s": 7, "description": "Wide: empty pier at dusk", "status": "planned", "attempts": 0,
-      "layers": [{"kind": "footage", "tool": "gflow", "mode": "i2v", "model": "omni-1.2-flash", "still": null, "character": null, "refs": [], "brief": "static wide, water lapping, lamps flicker on"},
+      "layers": [{"kind": "footage", "tool": "gflow", "mode": "i2v", "model": "omni-1.2-flash", "resolution": "720p", "still": null, "character": null, "refs": [], "brief": "static wide, water lapping, lamps flicker on"},
                  {"kind": "edit", "trim": [0.5, 6.5], "target_duration_s": null, "transition_out": {"type": "crossfade", "duration_s": 0.5}}],
       "sound": {"scene": "keep", "sfx": []},
       "outputs": {"still": null, "footage": null, "trimmed": null, "overlays": [], "composited": null, "probe": null}},
      {"id": "s02", "duration_s": 6, "description": "Lan walks onto the pier", "status": "planned", "attempts": 0,
-      "layers": [{"kind": "footage", "tool": "gflow", "mode": "i2v", "model": "omni-1.2-flash", "still": null, "character": "Lan", "refs": [], "brief": "medium shot, she stops and looks out"},
+      "layers": [{"kind": "footage", "tool": "gflow", "mode": "i2v", "model": "omni-1.2-flash", "resolution": "720p", "still": null, "character": "Lan", "refs": [], "brief": "medium shot, she stops and looks out"},
                  {"kind": "edit", "trim": [0.3, 5.8], "target_duration_s": null, "transition_out": {"type": "crossfade", "duration_s": 0.5}}],
       "sound": {"scene": "keep-low", "sfx": []},
       "outputs": {"still": null, "footage": null, "trimmed": null, "overlays": [], "composited": null, "probe": null}}

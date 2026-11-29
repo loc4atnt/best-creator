@@ -85,7 +85,8 @@ _ENUMS = {
     "aspect": ("16:9", "9:16", "1:1", "4:5"),
     "lane": ("A", "B", "unavailable"),
     "narration": ("user", "gflow-tts", "hyperframes-tts", "none"),
-    "music": ("user", "heygen-catalog", "generated", "none"),
+    "music": ("user", "heygen-catalog", "none"),  # never "generated": HyperFrames spends no credits
+    "project_mode": ("balanced", "quality"),
     "captions": ("hyperframes", "ffmpeg", "none"),
     "character": ("gflow-character", "reference-image"),
     "kind": ("footage", "overlay", "edit"),
@@ -162,6 +163,7 @@ def validate_structure(plan: dict) -> list[Issue]:
             v.err("project.resolution", "FORMAT", "expected WIDTHxHEIGHT, e.g. 1920x1080")
         v.field(proj, "platform", "project", str)
         v.field(proj, "target_length_s", "project", NUM)
+        v.field(proj, "mode", "project", str, required=False, enum=_ENUMS["project_mode"])
 
     gf = v.obj(plan.get("gflow"), "gflow") if "gflow" in plan else v.err("gflow", "REQUIRED", "missing")
     if gf is not None:
@@ -169,10 +171,13 @@ def validate_structure(plan: dict) -> list[Issue]:
 
     bud = v.obj(plan.get("budget"), "budget") if "budget" in plan else v.err("budget", "REQUIRED", "missing")
     if bud is not None:
-        for k in ("credits", "hyperframes_credits"):
-            n = v.field(bud, k, "budget", NUM)
-            if n is not None and n < 0:
-                v.err(f"budget.{k}", "RANGE", "must be >= 0")
+        n = v.field(bud, "credits", "budget", NUM)
+        if n is not None and n < 0:
+            v.err("budget.credits", "RANGE", "must be >= 0")
+        hf = v.field(bud, "hyperframes_credits", "budget", NUM, required=False)
+        if hf is not None and hf != 0:
+            v.err("budget.hyperframes_credits", "HF_CREDITS_FORBIDDEN",
+                  "HyperFrames never spends credits in this skill: set it to 0 or remove it")
         w = v.field(bud, "warn_at", "budget", NUM)
         if w is not None and not 0 < w <= 1:
             v.err("budget.warn_at", "RANGE", "must be in (0, 1]")
@@ -186,7 +191,11 @@ def validate_structure(plan: dict) -> list[Issue]:
             v.field(nar, "script", "audio.narration", str, required=False, nullable=True)
         mus = v.obj(aud.get("music"), "audio.music") if "music" in aud else v.err("audio.music", "REQUIRED", "missing")
         if mus is not None:
-            v.field(mus, "source", "audio.music", str, enum=_ENUMS["music"])
+            if mus.get("source") == "generated":
+                v.err("audio.music.source", "HF_CREDITS_FORBIDDEN",
+                      "generated music costs HyperFrames credits, which this skill never spends: use the user's file, the free HeyGen catalog, or none")
+            else:
+                v.field(mus, "source", "audio.music", str, enum=_ENUMS["music"])
             for k in ("file", "mood", "attribution"):
                 v.field(mus, k, "audio.music", str, required=False, nullable=True)
             v.field(mus, "beat_snap", "audio.music", bool, required=False)

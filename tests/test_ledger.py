@@ -80,15 +80,15 @@ def test_lower_below_spent_asks(plan_path):
     assert ledger.gate(plan_path, "flow", 0).decision == "ask"
 
 
-def test_hf_zero_cap_stops(plan_path):
-    assert ledger.gate(plan_path, "hyperframes", 10).decision == "stop"
-    assert ledger.gate(plan_path, "hyperframes", 0).decision == "continue"
+def test_flow_is_the_only_budget():
+    assert ledger.BUDGETS == ("flow",)
 
 
-def test_hf_raise_keeps_root_at_zero(plan_path):
-    ledger.set_budget(plan_path, "hyperframes", 30)
+def test_hyperframes_budget_cannot_be_raised(plan_path):
+    with pytest.raises(ValueError):
+        ledger.set_budget(plan_path, "hyperframes", 30)
     limit = plan_path.parent / ".hyperframes" / "credit-limit.json"
-    assert json.loads(limit.read_text(encoding="utf-8")) == {"credits": 0}  # the cap goes only to the music folder (hf-limit --music)
+    assert json.loads(limit.read_text(encoding="utf-8")) == {"credits": 0}
 
 
 def test_no_spend_env_stops(plan_path, monkeypatch):
@@ -138,7 +138,8 @@ def test_cli_gate_exit_codes_and_record_json(plan_path):
     assert run("gate", plan_path, "--budget", "flow", "--next-cost", 10).returncode == 0
     r = run("gate", plan_path, "--budget", "flow", "--next-cost", 600, "--json")
     assert r.returncode == 10 and json.loads(r.stdout)["decision"] == "ask"
-    assert run("gate", plan_path, "--budget", "hyperframes", "--next-cost", 1).returncode == 20
+    assert run("gate", plan_path, "--budget", "hyperframes", "--next-cost", 1).returncode == 2  # not a budget
+    assert run("gate", plan_path, "--next-cost", 10).returncode == 0  # --budget defaults to flow
 
 
 def test_cli_record_unknown_charge_asks_for_reconcile(plan_path):
@@ -288,15 +289,13 @@ def test_i4_gate_refuses_bad_cost(tmp_path, bad):
     assert ledger.gate(p, "flow", bad).decision == "stop"
 
 
-def test_i6_hf_limit_is_zero_except_music_folder(tmp_path):
+def test_i6_hf_limit_is_always_zero(tmp_path):
     p = fresh(tmp_path, balance=1000)
-    ledger.set_budget(p, "hyperframes", 30)
-    ov, mus = tmp_path / "hf" / "ov", tmp_path / "hf" / "music"
-    ov.mkdir(parents=True); mus.mkdir(parents=True)
-    assert run("hf-limit", p, "--dir", ov).returncode == 0
-    assert run("hf-limit", p, "--dir", mus, "--music").returncode == 0
-    assert json.loads((ov / ".hyperframes" / "credit-limit.json").read_text(encoding="utf-8")) == {"credits": 0}
-    assert json.loads((mus / ".hyperframes" / "credit-limit.json").read_text(encoding="utf-8")) == {"credits": 30}
+    mus = tmp_path / "hf" / "music"
+    mus.mkdir(parents=True)
+    assert run("hf-limit", p, "--dir", mus, "--music").returncode == 2  # no paid music folder exists any more
+    assert run("hf-limit", p, "--dir", mus).returncode == 0
+    assert json.loads((mus / ".hyperframes" / "credit-limit.json").read_text(encoding="utf-8")) == {"credits": 0}
 
 
 def test_i10_ack_invalid_after_budget_edited_in_plan(tmp_path):

@@ -57,6 +57,32 @@ def project_transition(plan: dict) -> tuple[str, float]:
     return kinds.pop() if kinds else ("cut", 0.0)
 
 
+QUALITY_MIN_SHORT_SIDE = 1080
+
+
+def _is_gflow_shot(shot: dict) -> bool:
+    return any(l.get("kind") == "footage" and l.get("tool") == "gflow" for l in shot.get("layers", []))
+
+
+def quality_issues(plan: dict, shot_ids=None) -> list[Issue]:
+    """Quality mode: every generated clip must really be 1080p or more (Flow's upscale), measured on
+    the footage itself (`outputs.footage_probe`), so a 720p clip scaled up later cannot pass."""
+    if plan.get("project", {}).get("mode") != "quality":
+        return []
+    out = []
+    for _, shot in iter_shots(plan):
+        if not _is_gflow_shot(shot) or (shot_ids is not None and shot["id"] not in shot_ids):
+            continue
+        fp = (shot.get("outputs") or {}).get("footage_probe") or {}
+        short = min(int(fp.get("width") or 0), int(fp.get("height") or 0))
+        if short < QUALITY_MIN_SHORT_SIDE:
+            size = f"{fp.get('width')}x{fp.get('height')}" if fp else "not measured"
+            out.append(Issue("error", f"shot {shot['id']}", "QUALITY_BELOW_1080",
+                             f"quality mode needs 1080p footage; shot {shot['id']} is {size}. Upscale it with "
+                             f"`gflow video upscale <media_id> --scale 1080p` and point outputs.footage at the 1080p file"))
+    return out
+
+
 def _probe_duration(shot: dict) -> float:
     pr = (shot.get("outputs") or {}).get("probe")
     if not pr or not pr.get("duration_s"):
@@ -327,6 +353,10 @@ def main(argv: list[str] | None = None) -> int:
             vplan.save_plan(plan, a.plan)
             print(json.dumps({s["id"]: d for s, d in zip(shots, new)}))
             return 0
+        if a.cmd in ("build", "render"):
+            issues = quality_issues(plan)
+            if issues:
+                raise PlanError(issues)
         if a.cmd == "timeline":
             t = compute_timeline(plan)
             print(json.dumps([asdict(x) for x in t], indent=2) if a.json else
@@ -339,6 +369,12 @@ def main(argv: list[str] | None = None) -> int:
             for _, shot in iter_shots(plan):
                 if a.shot and shot["id"] != a.shot:
                     continue
+                if plan["project"].get("mode") == "quality" and _is_gflow_shot(shot):
+                    shot["outputs"]["footage_probe"] = _probe(ffs, shot["outputs"]["footage"], project)
+                    vplan.save_plan(plan, a.plan)
+                    issues = quality_issues(plan, {shot["id"]})
+                    if issues:
+                        raise PlanError(issues)
                 steps = shot_steps(plan, shot, ffs, sys.executable, Path("build"))
                 for st in steps:
                     _run(st, project)
