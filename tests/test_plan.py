@@ -74,17 +74,141 @@ def test_unavailable_lane_blocks_gflow():
     assert "GFLOW_UNAVAILABLE" in codes(p)
 
 
-def test_generated_music_needs_cap():
+def test_generated_music_is_never_allowed():
     p = full()
     p["audio"]["music"]["source"] = "generated"
-    assert "GENERATED_MUSIC_NO_CAP" in codes(p)
+    assert "HF_CREDITS_FORBIDDEN" in codes(p)
 
 
-def test_cap_without_generated_warns():
+def test_hyperframes_credit_cap_is_never_allowed():
     p = full()
     p["budget"]["hyperframes_credits"] = 20
     issues = planmod.validate(p, FACTS)
-    assert any(i.code == "HF_CAP_UNUSED" and i.level == "warning" for i in issues)
+    assert any(i.code == "HF_CREDITS_FORBIDDEN" and i.level == "error" for i in issues)
+
+
+def test_hyperframes_credits_field_is_optional():
+    p = full()
+    del p["budget"]["hyperframes_credits"]
+    assert [i for i in planmod.validate(p, FACTS) if i.level == "error"] == []
+
+
+# ---- direction: balanced (cheapest good footage) vs quality (best Flow model) -------------
+
+BEFORE_RETIREMENT = "2026-11-29"
+AFTER_RETIREMENT = "2026-12-06"
+
+
+def vcodes(plan, today=BEFORE_RETIREMENT):
+    return [i.code for i in planmod.validate(plan, FACTS, today=today)]
+
+
+def plain_shot(plan, model="veo-lite"):
+    """s03 with no character and no refs, 8 s: every model can make it."""
+    vplan.get_shot(plan, "s03")["duration_s"] = 8
+    footage(plan, "s03")["model"] = model
+    footage(plan, "s03").pop("resolution", None)
+    return plan
+
+
+def test_mode_must_be_known():
+    p = full()
+    p["project"]["mode"] = "cheap"
+    assert "ENUM" in vcodes(p)
+
+
+def test_mode_unset_warns_when_gflow_is_planned():
+    p = full()
+    p["project"].pop("mode", None)
+    assert "MODE_UNSET" in vcodes(p)
+    p["project"]["mode"] = "balanced"
+    assert "MODE_UNSET" not in vcodes(p)
+
+
+def test_mode_unset_is_silent_without_gflow():
+    p = vplan.load_plan(FIX / "minimal.json")
+    assert "MODE_UNSET" not in vcodes(p)
+
+
+def test_quality_picks_omni_first():
+    p = plain_shot(full())
+    p["project"]["mode"] = "quality"
+    assert FACTS["modes"]["quality"]["video_rank"][0] == "omni-1.2-flash"
+    for lane in ("A", "B"):
+        assert planmod.best_model(vplan.get_shot(p, "s03"), lane, FACTS, BEFORE_RETIREMENT) == "omni-1.2-flash"
+    assert "NOT_BEST_MODEL" in vcodes(p)  # veo-lite on a quality plan
+    footage(p, "s03")["model"] = "veo-quality"  # not in the rank: retiring, no references
+    assert "NOT_BEST_MODEL" in vcodes(p)
+    footage(p, "s03")["model"] = "omni-1.2-flash"
+    footage(p, "s03")["resolution"] = "720p"
+    assert "NOT_BEST_MODEL" not in vcodes(p)
+
+
+def test_quality_handles_references_and_set_lengths():
+    p = full()  # s01: reference-image character, 5 s; s03: 6 s, lane B
+    for sid in ("s01", "s03"):
+        assert planmod.best_model(vplan.get_shot(p, sid), "B", FACTS, BEFORE_RETIREMENT) == "omni-1.2-flash"
+
+
+# the ranking mechanism, with a rank that still lists a retiring, reference-less model
+RANKED = {**FACTS, "modes": {**FACTS["modes"], "quality": {**FACTS["modes"]["quality"],
+          "video_rank": ["veo-quality", "omni-1.2-flash", "veo-lite"]}}}
+
+
+def test_rank_skips_a_model_that_cannot_take_references():
+    p = full()
+    assert planmod.best_model(vplan.get_shot(p, "s01"), "B", RANKED, BEFORE_RETIREMENT) == "omni-1.2-flash"
+
+
+def test_rank_skips_a_model_that_cannot_make_the_length():
+    shot = vplan.get_shot(full(), "s03")  # 6 s: Veo makes only 8 s on lane B
+    assert planmod.best_model(shot, "B", RANKED, BEFORE_RETIREMENT) == "omni-1.2-flash"
+    assert planmod.best_model(shot, "A", RANKED, BEFORE_RETIREMENT) == "veo-quality"
+
+
+def test_rank_skips_retired_models():
+    shot = vplan.get_shot(plain_shot(full()), "s03")
+    assert planmod.best_model(shot, "B", RANKED, BEFORE_RETIREMENT) == "veo-quality"
+    assert planmod.best_model(shot, "B", RANKED, AFTER_RETIREMENT) == "omni-1.2-flash"
+
+
+def test_quality_project_must_be_1080():
+    p = plain_shot(full(), "omni-1.2-flash")
+    p["project"]["mode"] = "quality"
+    p["project"]["resolution"] = "1280x720"
+    assert "QUALITY_BELOW_1080" in vcodes(p)
+    p["project"]["resolution"] = "1080x1920"
+    assert "QUALITY_BELOW_1080" not in vcodes(p)
+    p["project"]["mode"] = "balanced"
+    p["project"]["resolution"] = "1280x720"
+    assert "QUALITY_BELOW_1080" not in vcodes(p)
+
+
+def test_quality_omni_must_be_720p():
+    p = plain_shot(full(), "omni-1.2-flash")
+    p["project"]["mode"] = "quality"
+    footage(p, "s03")["resolution"] = "360p"
+    assert "QUALITY_RESOLUTION" in vcodes(p, AFTER_RETIREMENT)
+    footage(p, "s03")["resolution"] = "720p"
+    footage(p, "s01")["resolution"] = "720p"
+    assert "QUALITY_RESOLUTION" not in vcodes(p, AFTER_RETIREMENT)
+
+
+def test_balanced_never_asks_for_the_expensive_model():
+    p = plain_shot(full())
+    p["project"]["mode"] = "balanced"
+    assert "NOT_BEST_MODEL" not in vcodes(p)
+
+
+def test_retired_model_is_an_error():
+    p = plain_shot(full(), "veo-quality")
+    assert "MODEL_RETIRED" in vcodes(p, AFTER_RETIREMENT)
+    assert "MODEL_RETIRED" not in vcodes(p, BEFORE_RETIREMENT)
+
+
+def test_veo_quality_is_priced_from_the_live_quote():
+    quoted = json.loads((Path(__file__).parent / "fixtures" / "gflow" / "quote_veo_quality.json").read_text(encoding="utf-8"))["error"]["quoted"]
+    assert planmod.clip_cost("veo-quality", 8, FACTS) == quoted == 100
 
 
 def test_sfx_at_end_is_out_of_shot():
@@ -229,10 +353,10 @@ def test_i5_generated_gflow_shot_needs_qa_before_done():
 def test_i9_unpriced_and_retiring_models_warn():
     p = full()
     p["gflow"]["lane"] = "A"
-    footage(p, "s01")["model"] = "veo-fast"
+    footage(p, "s01")["model"] = "omni-flash"  # retiring and never quoted
     vplan.get_shot(p, "s01")["duration_s"] = 8
     vplan.get_shot(p, "s01")["layers"][2]["trim"] = [0.2, 7.5]
-    got = codes(p)
+    got = vcodes(p)
     assert "UNPRICED_MODEL" in got and "MODEL_RETIRING" in got
 
 

@@ -75,10 +75,39 @@
     }
   },
   "default_video_model": "veo-lite",
+  "modes": {
+    "_note": "Chosen by the user at intake (project.mode). Approval, the ledger gate and the 2-attempt limit apply in both.",
+    "balanced": {
+      "video_model": "veo-lite",
+      "still_model": "nano2",
+      "summary": "cheapest good footage: veo-lite 8 s clips trimmed; omni-1.2-flash at 720p when a shot needs a set length or references"
+    },
+    "quality": {
+      "video_rank": [
+        "omni-1.2-flash",
+        "veo-lite"
+      ],
+      "still_model": "nano-pro",
+      "resolution": "720p",
+      "summary": "the newest, best-rated Flow model that can make each shot and is not retired: omni-1.2-flash at 720p (Gemini Omni; ahead of Veo 3.1 on Arena text- and image-to-video, Nov 2026), veo-lite only if Omni cannot",
+      "_why_not_veo_quality": "veo-quality (100 credits per 8 s) takes no reference images, has no length choice on lane B and retires on 2026-12-05",
+      "upscale": {
+        "scale": "1080p",
+        "credits": 0,
+        "_verified": "2026-11-29, lane B: omni-1.2-flash 5 s 720p clip (15 credits) → gflow video upscale --scale 1080p → 1920x1080 with audio; balance 280 → 265, the upscale cost nothing"
+      }
+    }
+  },
   "veo_default_duration_s": 8,
   "video_credits": {
     "veo-lite": {
       "per_clip": 10
+    },
+    "veo-fast": {
+      "per_clip": 20
+    },
+    "veo-quality": {
+      "per_clip": 100
     },
     "omni-1.2-flash": {
       "per_second_by_resolution": {
@@ -89,7 +118,7 @@
     "_fallback": {
       "per_clip": 10
     },
-    "_source": "Flow pre-submit quotes via `--max-credits 0`: veo-lite default length 10 (quote_veo_lite.json); omni-1.2-flash 5 s = 5 at 360p (quote_omni12_5s.json, Flow's default resolution) and 15 at 720p (quote_omni12_5s_720p.json). Prefer a live quote."
+    "_source": "Flow pre-submit quotes via `--max-credits 0`, Flow's default 8 s for Veo: veo-lite 10 (quote_veo_lite.json), veo-fast 20, veo-quality 100 for both t2v and i2v from a still (quote_veo_quality.json, 2026-11-29); omni-1.2-flash 5 s = 5 at 360p (quote_omni12_5s.json, Flow's default resolution) and 15 at 720p (quote_omni12_5s_720p.json). Prefer a live quote."
   },
   "max_face_refs": 1,
   "lane_b_unsupported": [

@@ -17,14 +17,18 @@ The rule it follows: **footage from gflow, drawing from HyperFrames, everything 
 1. **Checks your setup** (`check_env.py`): finds what's missing for your OS (macOS, Windows, Linux) and
    agent (Claude Code, Codex, Cursor), installs what it safely can, and gives you the few commands only
    you can run, such as the Google sign-in.
-2. **Plans the video** as shots → layers → the tool that owns each layer (`video-plan.json`), with a
+2. **Asks your direction first**: **Balanced** (cheapest good footage — Veo Lite, ~10 credits per 8 s
+   clip) or **Quality** (the newest, best-rated Google Flow model — Omni 1.2 Flash, each shot at its
+   exact length, ~24 credits per 8 s, then upscaled by Flow to **1080p** (free): the skill refuses to assemble
+   a Quality video from 720p clips; Nano Banana Pro stills).
+3. **Plans the video** as shots → layers → the tool that owns each layer (`video-plan.json`), with a
    Flow credit estimate and a worst case.
-3. **Asks before spending.** You approve the plan, then the key still frames (free). After that it
+4. **Asks before spending.** You approve the plan, then the key still frames (free). After that it
    works on its own.
-4. **Guards your credits** (`ledger.py`): records every paid call (failed ones too), asks you at 80 % of
+5. **Guards your credits** (`ledger.py`): records every paid call (failed ones too), asks you at 80 % of
    the budget or before crossing it, stops a shot after 2 paid attempts, and reconciles against your
    real balance after an interruption.
-5. **Assembles and verifies** (`assemble.py`): overlays and sound effects timed to the measured clip
+6. **Assembles and verifies** (`assemble.py`): overlays and sound effects timed to the measured clip
    lengths, optional cuts on the music's beat, music ducked under speech, platform loudness, delivery
    check, and a `CREDITS.txt` when a sound needs attribution.
 
@@ -58,12 +62,15 @@ often; if something drifts, each tool's own skill describes its current version.
 - **First image upload on a Flow account** stops once for a "rights to use this image" dialog. You
   accept it yourself on flow.google.com; the skill never does.
 - **Costs** (measured with Flow's own quotes, November 2026): Veo Lite ~10 credits per 8 s clip;
-  Omni 1.2 Flash ~3 credits/s at 720p (1 credit/s at 360p, draft quality). Prices can change; the
+  Veo Fast ~20; Veo Quality ~100; Omni 1.2 Flash ~3 credits/s at 720p (1 credit/s at 360p, draft
+  quality). Flow retires Veo Quality, Veo Fast and Omni Flash on 2026-12-05, so the Quality direction
+  does not use them. Prices can change; the
   skill re-quotes without spending when it matters.
 - **Music and sound licensing.** Bundled sound effects are free for commercial use. Openverse sounds
   need credit (written to `CREDITS.txt`). HeyGen catalog terms for published videos are not verified
-  by this project. Music you supply is your responsibility. AI-generated music is used only if you ask,
-  with its own credit cap.
+  by this project. Music you supply is your responsibility.
+- **HyperFrames never spends credits**, in either direction: no AI-generated music, images, video,
+  avatars or paid voices. Every HyperFrames folder gets a credit limit of 0.
 - **One transition type per video** (all crossfades or all cuts), because ffmpeg-skill's renderer takes
   one transition for the whole edit.
 

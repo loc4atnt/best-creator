@@ -10,14 +10,19 @@ Commands below were verified on gflow 0.107, ffmpeg-skill 4.24 and HyperFrames 0
 
 ```bash
 gflow project create --name "<title>" --json > .best-creator/gflow-project.json     # once per video
+# stills: --model nano2 (balanced) or nano-pro (quality); free, daily quota per model
 gflow image t2i "<still prompt>" --aspect 16:9 --model nano2 --project <id> --json --out stills/
-# default: veo-lite, 8 s, ~10 credits, trimmed later
+# balanced default: veo-lite, 8 s, ~10 credits, trimmed later
 gflow video i2v --initial-frame stills/<still>.png "<motion prompt>" --model veo-lite \
   --aspect 16:9 --max-credits <cost> --project <id> --out-file footage/<shot>.mp4 --json > gflow/<shot>.json
-# a set length or many references: omni-1.2-flash at 720p, ~3 credits per second
+# quality default, and a set length or references in balanced: omni-1.2-flash at 720p, ~3 credits/s
 gflow video i2v --initial-frame stills/<still>.png "<motion prompt>" --model omni-1.2-flash --duration 6 --resolution 720p \
   --aspect 16:9 --max-credits <cost> --project <id> --out-file footage/<shot>.mp4 --json > gflow/<shot>.json
 ```
+- Quality mode: every model renders 1280×720. After the clip passes QA, upscale it with Flow and use
+  the 1080p file as `outputs.footage`: `gflow video upscale <media_id> --scale 1080p --project <id>
+  --out footage/1080/` (`media_id` from `gflow/<shot>.json`) → `footage/1080/videos/<date>/<media_id>_1080p.mp4`,
+  1920×1080 with sound, 0 credits (measured on `omni-1.2-flash`). Exit 22 or 36 means no 1080p: stop and ask.
 - Always pass `--aspect` (video defaults to 9:16).
 - `--max-credits <cost>` means a misread price can never cost more than planned.
 - `--resolution` exists only on Omni models; leaving it off means 360p.

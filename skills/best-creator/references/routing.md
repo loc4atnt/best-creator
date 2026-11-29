@@ -5,8 +5,8 @@ so the same request gives the same result each run and the pieces fit together.
 
 | Job | Owner | Why / notes |
 |---|---|---|
-| Real-looking people, places, objects, live action | **gflow** | Only gflow makes photoreal footage. Stills first (free), then image-to-video from the approved still. |
-| Key stills / storyboard frames | **gflow images** (`image t2i`, model `nano2`) | Free (daily quota). Approving a still is cheap; approving a clip is not. |
+| Real-looking people, places, objects, live action | **gflow** | Only gflow makes photoreal footage. Stills first (free), then image-to-video from the approved still. The model follows `project.mode` (balanced / quality, SKILL.md §2). |
+| Key stills / storyboard frames | **gflow images** (`image t2i`, `nano2`; `nano-pro` in quality mode) | Free (daily quota). Approving a still is cheap; approving a clip is not. |
 | Keeping a person consistent across shots | **gflow** | Lane A: a Flow Character (`@Name`). Lane B: a reference image (`--ref`, one face per generation) plus gflow `video-production`'s consistency guidance. |
 | One continuous camera move longer than one clip | **gflow `video extend`** (lane A) | The only exception to "ffmpeg joins shots", because the join must be generated. On lane B, plan separate shots instead. |
 | Animation, motion graphics, illustration, diagrams, charts, maps | **HyperFrames** | Full-frame opaque MP4 when the whole shot is graphic. |
@@ -19,7 +19,7 @@ so the same request gives the same result each run and the pieces fit together.
 | Joining shots, transitions | **ffmpeg-skill** `render.py` (via `assemble.py render`) | Never gflow `scene create` / `video assemble`: one assembly path keeps timing and sound consistent. |
 | Natural scene sound | **gflow** (inside the clip) | Veo always generates sound. Keep, lower or strip per shot. |
 | Sound effects (finding the file) | **HyperFrames `media-use`** | Bundled set → Openverse (credit needed) → HeyGen catalog (signed in). |
-| Background music (finding the file) | user file → **HyperFrames `media-use`** HeyGen catalog → none | Generated music only when the user asks, with its own credit cap. |
+| Background music (finding the file) | user file → **HyperFrames `media-use`** HeyGen catalog → none | Never generated: HyperFrames spends no credits in this skill. |
 | Narration voice | user recording, **gflow `audio narrate`**, or **HyperFrames** local TTS | |
 | Mixing, ducking, effects bed, loudness, export, delivery check | **ffmpeg-skill** | Never HyperFrames' own mixer. |
 | Beat detection, beat-snapped cuts | **ffmpeg-skill** `scenes.py --beats` + `assemble.py snap` | |
@@ -37,5 +37,6 @@ so the same request gives the same result each run and the pieces fit together.
 - **The user's own footage + "make it look cinematic"** → ffmpeg-skill colour / LUT; no gflow.
 - **No gflow available** (mode `no-gflow`) → every real-looking shot becomes either the user's
   footage or a HyperFrames scene. Say plainly that generated real-looking footage isn't available.
-- **A shot failed twice in gflow** → offer to make it in HyperFrames instead (a stylised version) or
-  to use a user file, before offering more credits.
+- **A shot failed twice in gflow** → offer three ways on: a reworded prompt with one more paid
+  attempt, a stylised HyperFrames version, or a user file. Balanced: lead with the free ones.
+  Quality: lead with the retry on the same model.
